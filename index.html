@@ -249,6 +249,54 @@ textarea.txt{min-height:100px;padding:12px 14px;resize:vertical}
 @media(max-width:860px){.hero .in,.split,.faq{grid-template-columns:minmax(0,1fr)}.scene{order:2;height:440px}.pitch{order:1;padding-bottom:0}.links{display:none}nav .btn{margin-left:auto}}
 @media(max-width:600px){.grid4{grid-template-columns:minmax(0,1fr)}.week{grid-template-columns:repeat(2,minmax(0,1fr))}.scene{height:400px}.card{padding:20px}.fb{margin:20px -20px -20px;padding:18px 20px 20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* v3: toparlama ve planlama bölümü */
+.phases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:28px}
+.phase{border-radius:28px;background:var(--card);border:1px solid var(--line);padding:24px;display:flex;flex-direction:column;gap:14px}
+.ph-n{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.ph-vis{position:relative;height:256px;border-radius:22px;background:#2A1A10;overflow:hidden}
+.ph-list{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--mute);font-size:15px}
+.gb{position:absolute;left:20px;height:40px;padding:0 16px;border-radius:12px;display:flex;align-items:center;gap:8px;color:#fff;font-size:14px;font-weight:700;animation:gather 7s ease-in-out infinite}
+.gb i{width:22px;height:15px;border-radius:4px;background:rgba(255,255,255,.55)}
+@keyframes gather{0%,12%{transform:translateX(0) scale(1);opacity:1}42%{transform:translateX(190px) scale(.5);opacity:0}43%,86%{transform:translateX(0) scale(1);opacity:0}100%{opacity:1}}
+.gd{position:absolute;right:26px;top:37px;width:182px;height:182px;animation:dshow 7s ease-in-out infinite}
+@keyframes dshow{0%,30%{opacity:0;transform:scale(.7)}46%,86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.9)}}
+.gd-t{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font-size:12px;line-height:1.3}
+.gd-t b{display:block;font-size:19px}
+.ph-vis.plan{height:auto;min-height:256px;padding:16px;display:flex;flex-direction:column;gap:10px;box-sizing:border-box}
+.sg2{position:relative;padding:12px 14px;border-radius:16px;background:#fff;color:#292929;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;font-weight:700;opacity:0;animation:sug 7s ease-in-out infinite}
+.sg2 i{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;font-style:normal;color:#fff}
+.sg2 small{display:block;font-weight:600;color:#5d6670;font-size:12.5px}
+@keyframes sug{0%{opacity:0;transform:translateY(12px)}8%,84%{opacity:1;transform:translateY(0)}94%,100%{opacity:0;transform:translateY(-6px)}}
+.ints-row{position:relative;margin-top:2px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:#EBDCCD;opacity:0;animation:sug 7s ease-in-out infinite;animation-delay:2.1s}
+.ints-row span{padding:4px 10px;border-radius:999px;border:1px solid rgba(235,220,205,.5);color:#fff;font-weight:700}
+@media(max-width:860px){.phases{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.gd{width:140px;height:140px;right:14px;top:58px}.gd svg{width:140px;height:140px}.gd-t b{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.gb,.gd,.sg2,.ints-row{animation:none;opacity:1}.gb{display:none}}
+/* v3: ana sayfa pasta grafiği, öneriler, ilgi alanları */
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:18px;align-items:center}
+.donut{position:relative;width:168px;height:168px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle.sl{cursor:pointer;transition:opacity .2s,stroke-width .2s}
+.donut circle.sl.dim{opacity:.3}
+.donut circle.sl.on{stroke-width:8}
+.donut .ctr{position:absolute;inset:22%;display:grid;place-items:center;text-align:center;color:#fff;font-size:12px;line-height:1.25;pointer-events:none}
+.donut .ctr b{display:block;font-size:17px}
+.stack .sg{border:0;padding:0;cursor:pointer;min-width:6px;transition:opacity .2s}
+.stack .sg.dim{opacity:.3}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.legend button{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font:600 13px Manrope,sans-serif;cursor:pointer}
+.legend button i{width:10px;height:10px;border-radius:50%}
+.legend button[aria-pressed=true]{background:#fff;color:#3B2416;border-color:#fff}
+.flt{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 4px}
+.flt span{font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;background:var(--soft);color:var(--blue)}
+.sgh{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:10px 0 2px}
+.ins button.lk{min-height:auto;padding:0;margin-left:6px}
+.ichips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ichips .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.thx{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.thx i{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px}
+@media(max-width:520px){.hgrid{grid-template-columns:minmax(0,1fr)}.donut{margin:6px auto 0}}
 </style>
 </head>
 <body>
@@ -257,7 +305,7 @@ textarea.txt{min-height:100px;padding:12px 14px;resize:vertical}
 <div id="v-land">
 <nav aria-label="Ana menü"><div class="in">
   <a class="logo" href="#" aria-label="Hazine ana sayfa"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="9" fill="#7A4A2C"/><circle cx="15" cy="15" r="7.5" fill="#E8B23A"/><circle cx="15" cy="15" r="4.4" fill="none" stroke="#9C6A0E" stroke-width="1.6"/></svg><span>hazine<b>.bifikir</b></span></a>
-  <div class="links"><a href="#" data-sc="nasil">Nasıl çalışır</a><a href="#" data-sc="ozellikler">Özellikler</a><a href="#" data-sc="hafta">Deneyim sürümü</a><a href="#" data-sc="sss">SSS</a></div>
+  <div class="links"><a href="#" data-sc="nasil">Nasıl çalışır</a><a href="#" data-sc="asamalar">Toparla ve planla</a><a href="#" data-sc="ozellikler">Özellikler</a><a href="#" data-sc="hafta">Deneyim sürümü</a><a href="#" data-sc="sss">SSS</a></div>
   <a class="btn pri" href="#deneyim" data-t="nav">Deneyime katıl</a>
 </div></nav>
 
@@ -302,20 +350,51 @@ textarea.txt{min-height:100px;padding:12px 14px;resize:vertical}
   </div>
 </div></section>
 
-<section class="band soft" id="ozellikler"><div class="in">
+<section class="band soft" id="asamalar"><div class="in">
+  <h2>Önce toparlar, sonra planlar.</h2>
+  <p class="lead">Hazine iki adımda çalışır: dağınık paranı tek tabloda toplar, ardından sana özel önerilerle planını kurar.</p>
+  <div class="phases">
+    <div class="phase">
+      <span class="ph-n">1 · Toparlama</span>
+      <h3>Dağınık hesaplar, tek tablo</h3>
+      <div class="ph-vis" role="img" aria-label="Dört bankadaki hareketler tek bir kategori grafiğinde birleşiyor">
+        <span class="gb" style="top:30px;background:#7A4A2C;animation-delay:0s"><i></i>Banka 1</span>
+        <span class="gb" style="top:84px;background:#2b4c7e;animation-delay:.15s"><i></i>Banka 2</span>
+        <span class="gb" style="top:138px;background:#14a38b;animation-delay:.3s"><i></i>Banka 3</span>
+        <span class="gb" style="top:192px;background:#d05a3c;animation-delay:.45s"><i></i>Banka 4</span>
+        <div class="gd"><svg viewBox="0 0 42 42" width="182" height="182" style="transform:rotate(-90deg)"><circle cx="21" cy="21" r="15.915" fill="none" stroke="#2b4c7e" stroke-width="6" stroke-dasharray="34 66"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="#14a38b" stroke-width="6" stroke-dasharray="24 76" stroke-dashoffset="-34"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="#d05a3c" stroke-width="6" stroke-dasharray="12 88" stroke-dashoffset="-58"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="#c89a1e" stroke-width="6" stroke-dasharray="10 90" stroke-dashoffset="-70"/><circle cx="21" cy="21" r="15.915" fill="none" stroke="#7a5bd0" stroke-width="6" stroke-dasharray="20 80" stroke-dashoffset="-80"/></svg><div class="gd-t"><span>Bu ay<b>Tek tablo</b>4 banka</span></div></div>
+      </div>
+      <ul class="ph-list"><li>Tüm bankaların tek görünümde</li><li>Harcamaların kendi kategorilerinde</li><li>Ayın gerçek resmi: gelir, gider, kalan</li></ul>
+    </div>
+    <div class="phase">
+      <span class="ph-n">2 · Planlama</span>
+      <h3>Sana özel öneriler</h3>
+      <div class="ph-vis plan" role="img" aria-label="Uygulamanın verdiği örnek öneriler sırayla beliriyor">
+        <div class="sg2" style="animation-delay:.2s"><i style="background:#7A4A2C">★</i><span>Maaş gününde 5.000 ₺'yi hayaline ayır<small>Tatil fonun 3 ay erken hazır</small></span></div>
+        <div class="sg2" style="animation-delay:.8s"><i style="background:#14a38b">%</i><span>Gıda için 9.000 ₺ limit koy<small>Ayda 1.000 ₺ daha birikir</small></span></div>
+        <div class="sg2" style="animation-delay:1.4s"><i style="background:#7a5bd0">↺</i><span>İki aboneliğin aynı işi görüyor<small>Birini kapatırsan ayda 189 ₺</small></span></div>
+        <div class="ints-row">İlgi alanına göre kampanyalar: <span>Teknoloji</span><span>Seyahat</span><span>Yeme-içme</span></div>
+      </div>
+      <ul class="ph-list"><li>Gelirine göre birikim ve limit önerileri</li><li>Hayaline ne zaman ulaşacağın</li><li>İlgi alanlarına göre kampanyalar (yakında)</li></ul>
+    </div>
+  </div>
+  <p class="small">Örnek ekranlar; rakamlar temsilîdir.</p>
+</div></section>
+
+<section class="band" id="ozellikler"><div class="in">
   <h2>Tek uygulama, dört alan.</h2>
   <p class="lead">Banka uygulaman hesabını gösterir. Hazine bütün hesaplarına bakıp ne yapman gerektiğini söyler.</p>
   <div class="grid4" id="feat"></div>
 </div></section>
 
-<section class="band" id="hafta"><div class="in">
+<section class="band soft" id="hafta"><div class="in">
   <h2>1 haftalık deneyim sürümü</h2>
-  <p class="lead">Hazine'nin ilk sürümünü bir hafta boyunca ücretsiz kullan. Bugün kurulumu yaparsın, her gün kısa bir Finans 101 serisiyle devam edersin, hafta sonunda raporun hazır olur.</p>
+  <p class="lead">Hazine'nin ilk sürümünü bir hafta boyunca ücretsiz kullan. İlk gün paranı toparlarsın, hafta boyunca planını kurarsın, hafta sonunda raporun hazır olur.</p>
   <div class="week" id="week"></div>
   <div class="acts"><a class="btn pri" href="#deneyim" data-t="week">Deneyim sürümüne katıl</a></div>
 </div></section>
 
-<section class="band soft" id="sss"><div class="in faq">
+<section class="band" id="sss"><div class="in faq">
   <div><h2>Aklındaki sorular</h2><p class="lead">Bulamadığın bir şey varsa Instagram'da @hazine.bifikir hesabına yaz.</p></div>
   <div id="faq"></div>
 </div></section>
@@ -425,17 +504,17 @@ ${hb.map((b, i) => `<g transform="translate(${30 + i * 16} ${70 + i * 62}) rotat
  <text x="38" y="398" ${F} font-size="20" font-weight="800" fill="#fff">Ağustos 2027</text>
  <rect x="38" y="414" width="168" height="8" rx="4" fill="rgba(255,255,255,.3)"/><rect x="38" y="414" width="70" height="8" rx="4" fill="#fff"/>
  <rect x="22" y="448" width="200" height="66" rx="18" fill="#fff4ea"/>
- <text x="38" y="474" ${F} font-size="12" fill="#8a4310">Finans 101 serin</text>
- <text x="38" y="496" ${F} font-size="15" font-weight="800" fill="#8a4310">3 gün üst üste</text>
+ <text x="38" y="474" ${F} font-size="12" fill="#8a4310">Hazine önerisi</text>
+ <text x="38" y="496" ${F} font-size="15" font-weight="800" fill="#8a4310">Maaş günü 5.000 ₺ ayır</text>
 </g>`;
 const feats = [
   ['Gör ve anla', 'M3 12h4l3-8 4 16 3-8h4', ['Tüm bankalar tek görünümde', 'Otomatik harcama kategorileri', 'Taksit takvimi', 'Finansal nabız skoru']],
   ['Planla ve biriktir', 'M12 3v18M5 10l7-7 7 7', ['Hayal kumbarası', 'Maaş günü dağıtımı', 'Kendi kategori limitlerin', 'Ev, araba, düğün planlayıcı']],
   ['Öde ve yönet', 'M3 7h18v10H3zM3 11h18', ['Abonelik merkezi', 'Ortak harcamalar', 'Asgari ödeme simülatörü', 'Sigorta ve DASK hatırlatma']],
-  ['Öğren, alışkanlık kazan', 'M4 19V5l8 4 8-4v14l-8 4z', ['Günlük Finans 101 serisi', 'Seri ve rozetler', 'Haftalık check-up', 'Sohbet eden para koçu']]
+  ['Öneriler ve fırsatlar', 'M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 20.9l1.6-7L2 9.2l7.1-.6z', ['Kişisel birikim önerileri', 'İlgi alanına göre kampanyalar', 'Haftalık check-up', 'Kısa finans ipuçları']]
 ];
 $('feat').innerHTML = feats.map(f => `<div class="glass"><div class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${f[1]}"/></svg></div><h3>${f[0]}</h3><ul>${f[2].map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
-const WEEK = [['Kurulum', 'Bankalar, gelir-gider, limitler ve ilk raporun.'], ['Finans 101', 'Kredi kartı ve asgari ödeme serisi.'], ['Finans 101', 'Acil durum fonu serisi.'], ['Finans 101', 'Enflasyon ve alım gücü serisi.'], ['Finans 101', 'Bütçe kuralları serisi.'], ['Finans 101', 'Faiz ve birikim serisi.'], ['Hafta raporu', 'Serin, limitlerin ve hayaline kalan süre.']];
+const WEEK = [['Toparla', 'Bankaların, gelirin ve giderlerin tek tabloda.'], ['Netleştir', 'Tahmini kategorileri gerçek rakamlarla güncelle.'], ['Sınır koy', 'Kategorilerine aylık limit belirle.'], ['Öneriler', 'Birikim ve limit önerilerini gör.'], ['Hayalini ekle', 'Ne zaman ulaşacağını hesapla.'], ['İlgi alanların', 'Hangi kampanyaları görmek istediğini seç.'], ['Hafta raporu', 'Limitlerin, birikimin ve hayaline kalan süre.']];
 $('week').innerHTML = WEEK.map((d, i) => `<div class="day${i === 0 || i === 6 ? ' hot' : ''}"><b>${i + 1}. gün</b><h3>${d[0]}</h3><p>${d[1]}</p></div>`).join('');
 const faq = [
   ['Ücretli mi?', 'Hayır. Deneyim sürümü tamamen ücretsiz; hiçbir aşamada ödeme istenmez.'],
@@ -491,8 +570,8 @@ const AY = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'A
 const svg = (k, s = 22, c = 'currentColor') => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[k]}"/></svg>`;
 const FLAME = s => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-10z" fill="#e8742a"/></svg>`;
 
-const st = Object.assign({ uid: Math.random().toString(36).slice(2, 10), start: Date.now(), ob: 0, obDone: false, banks: [], other: '', salary: '', maas: '', ek: '', mode: '', total: '', ownDraft: [{ n: '', a: '' }], cats: [], tx: [], dreams: [], learn: {}, xp: 0, best: 0, rating: 0, fb: '', mail: '', v: 'home', nid: 1 }, load('bp_app2') || {});
-const persist = (() => { let t; return () => { save('bp_app2', st); clearTimeout(t); t = setTimeout(() => send({ ev: 'snapshot', lid: st.uid, banks: st.banks.join(' | '), other: st.other, salary: st.salary, income: income(), mode: st.mode, cats: JSON.stringify(st.cats.map(c => [c.n, c.a, c.lim || 0, c.est ? 1 : 0])), dreams: JSON.stringify(st.dreams.map(d => [d.n, d.a, d.saved, d.share ? 1 : 0, d.fromIdea ? 1 : 0])), learn: JSON.stringify(st.learn), xp: st.xp, day: DAY(), t: new Date().toISOString() }, 'snapshots'), 3000); }; })();
+const st = Object.assign({ uid: Math.random().toString(36).slice(2, 10), start: Date.now(), ob: 0, obDone: false, banks: [], other: '', salary: '', maas: '', ek: '', mode: '', total: '', ownDraft: [{ n: '', a: '' }], cats: [], tx: [], dreams: [], learn: {}, ints: [], intsDone: false, xp: 0, best: 0, rating: 0, fb: '', mail: '', v: 'home', nid: 1 }, load('bp_app2') || {});
+const persist = (() => { let t; return () => { save('bp_app2', st); clearTimeout(t); t = setTimeout(() => send({ ev: 'snapshot', lid: st.uid, banks: st.banks.join(' | '), other: st.other, salary: st.salary, income: income(), mode: st.mode, cats: JSON.stringify(st.cats.map(c => [c.n, c.a, c.lim || 0, c.est ? 1 : 0])), dreams: JSON.stringify(st.dreams.map(d => [d.n, d.a, d.saved, d.share ? 1 : 0, d.fromIdea ? 1 : 0])), learn: JSON.stringify(st.learn), ints: (st.ints || []).join(' | '), xp: st.xp, day: DAY(), t: new Date().toISOString() }, 'snapshots'), 3000); }; })();
 const n = v => Math.max(+v || 0, 0);
 const income = () => n(st.maas) + n(st.ek);
 const spent = () => st.cats.reduce((a, c) => a + c.a, 0);
@@ -657,22 +736,72 @@ const dreamCard = d => `<button type="button" class="dreamc" data-dream="${d.id}
 const weekStrip = () => `<div class="wk" aria-label="Haftalık seri">${[0, 1, 2, 3, 4, 5, 6].map(i => `<span class="${st.learn[i] !== undefined ? 'on' : ''} ${i === DAY() - 1 ? 'now' : ''}">${i + 1}</span>`).join('')}</div>`;
 const todayIdx = () => { for (let i = 0; i < DAY(); i++) if (st.learn[i] === undefined) return i; return -1; };
 
+
+let hf = 0; /* ana sayfada seçili kategori (pasta dilimi), 0 = hepsi */
+const INTS = ['Teknoloji', 'Seyahat', 'Yeme-içme', 'Moda ve giyim', 'Spor ve outdoor', 'Eğitim ve kurslar', 'Ev ve dekorasyon', 'Otomobil', 'Eğlence ve etkinlik', 'Kitap ve hobi', 'Kişisel bakım', 'Evcil hayvan'];
+const FIXED = /kira|fatura|aidat|kredi|taksit/i;
+const r100 = x => Math.round(x / 100) * 100;
+const monthsTo = (rest, per) => per > 0 ? Math.ceil(rest / per) : Infinity;
+const donut = () => {
+  const cs = st.cats.filter(c => c.a > 0), tot = cs.reduce((a, c) => a + c.a, 0), sel = cs.find(c => c.id === hf);
+  if (!tot) return '';
+  let off = 0;
+  const arcs = cs.map(c => { const p = c.a / tot * 100, el = `<circle class="sl${hf ? (c.id === hf ? ' on' : ' dim') : ''}" data-slice="${c.id}" cx="21" cy="21" r="15.915" fill="none" stroke="${c.c}" stroke-width="6" stroke-dasharray="${p.toFixed(3)} ${(100 - p).toFixed(3)}" stroke-dashoffset="${(-off).toFixed(3)}"><title>${esc(c.n)} · ${fmt(c.a)}</title></circle>`; off += p; return el; }).join('');
+  return `<div class="donut"><svg viewBox="0 0 42 42" role="img" aria-label="Harcamaların kategorilere göre dağılımı">${arcs}</svg><div class="ctr"><span>${sel ? `${esc(sel.n)}<b>%${Math.round(sel.a / tot * 100)}</b>giderin` : `Toplam gider<b>${fmt(tot)}</b>`}</span></div></div>`;
+};
+const suggest = () => {
+  const inc = income(), l = left(), cs = [...st.cats].sort((a, b) => b.a - a.a), sel = st.cats.find(c => c.id === hf);
+  const T = [], P = [];
+  const flex = (sel ? [sel] : cs).find(c => !FIXED.test(c.n) && c.a > 0);
+  const d = st.dreams.find(x => x.a > x.saved);
+  if (!sel) {
+    const nb = st.banks.length + (st.other ? 1 : 0);
+    if (nb > 1) T.push(['⇄', 'var(--blue)', `${nb} bankadaki paran tek tabloda${st.salary && st.salary !== 'Maaşım yok' ? `; maaşın ${esc(st.salary)}'da` : ''}.`, '']);
+    const est = st.cats.filter(c => c.est).length;
+    if (est) T.push(['~', 'var(--warn)', `${est} kategori ortalama dağılımla tahmin edildi. Gerçek rakamları girersen tablo netleşir.`, '<button class="lk" data-v="tx">Güncelle</button>']);
+    if (!st.tx.length && st.cats.length) T.push(['+', 'var(--blue)', 'Harcama ekledikçe kategorilerin kendiliğinden güncellenir.', '']);
+  } else {
+    const tot = spent();
+    T.push(['%', sel.c, `<b>${esc(sel.n)}</b> giderinin %${tot ? Math.round(sel.a / tot * 100) : 0}'i${inc ? `, gelirinin %${Math.round(sel.a / inc * 100)}'i` : ''}.`, '']);
+    if (sel.est) T.push(['~', 'var(--warn)', 'Bu tutar ortalama dağılımla tahmin edildi.', `<button class="lk" data-cat="${sel.id}">Gerçek rakamı yaz</button>`]);
+  }
+  if (inc && l < 0) P.push(['!', 'var(--warn)', `Giderin gelirini ${fmt(-l)} aşıyor.${flex ? ` En büyük esnek kalemin <b>${esc(flex.n)}</b>.` : ''}`, '']);
+  if (!sel && inc && l > 0) { const t = r100(Math.min(l, inc * .2)); if (t > 0) P.push(['★', '#e8742a', `Maaş gününde ${fmt(t)}'yi birikime ayır; gelirinin %${Math.round(t / inc * 100)}'i.`, '']); }
+  if (flex) {
+    if (flex.lim && flex.a > flex.lim) P.push(['!', 'var(--warn)', `<b>${esc(flex.n)}</b> limitini ${fmt(flex.a - flex.lim)} aştın.`, '']);
+    else if (!flex.lim) { const lim = r100(flex.a * .9); if (lim > 0 && flex.a - lim > 0) P.push(['%', 'var(--ok)', `<b>${esc(flex.n)}</b> için ${fmt(lim)} limit koy; ayda ${fmt(flex.a - lim)} kenarda kalır.`, `<button class="lk" data-cat="${flex.id}">Limit koy</button>`]); }
+    if (d && l > 0) { const cut = r100(flex.a * .1), rest = d.a - d.saved, m1 = monthsTo(rest, l), m2 = monthsTo(rest, l + cut); if (cut > 0 && m1 - m2 >= 1) P.push(['→', 'var(--blue)', `<b>${esc(flex.n)}</b> harcamanı %10 azaltırsan <b>${esc(d.n)}</b> hedefine ${m1 - m2} ay erken ulaşırsın.`, '']); }
+  }
+  if (!d && !sel && st.cats.length) P.push(['♡', 'var(--blue)', 'Bir hayal eklersen ne zaman ulaşacağını hesaplarız.', '<button class="lk" data-v="dream">Hayal ekle</button>']);
+  const row = i => `<div class="ins"><i style="background:color-mix(in srgb,${i[1]} 16%,transparent);color:${i[1]}">${i[0]}</i><span>${i[2]}${i[3]}</span></div>`;
+  if (!T.length && !P.length) return '';
+  return `<div class="c"><div class="ch"><h3>${sel ? `${esc(sel.n)} için önerilerimiz` : 'Sana önerilerimiz'}</h3><span class="pill">Kişisel</span></div>${T.length ? `<p class="sgh">Toparlama</p>${T.slice(0, 2).map(row).join('')}` : ''}${P.length ? `<p class="sgh">Planlama</p>${P.slice(0, 3).map(row).join('')}` : ''}</div>`;
+};
+const intsCard = () => st.intsDone
+  ? `<div class="c"><div class="thx"><i>✓</i><div><h3>Teşekkürler!</h3><p style="color:var(--mute);font-size:15px;margin-top:4px">Seçtiğin alanlara göre iş birliklerimiz için görüşmelerimize devam ediyoruz. Anlaşmalar netleştikçe sana uygun kampanyaları burada göstereceğiz.</p></div></div><div class="flt" style="margin-top:12px">${st.ints.map(x => `<span>${esc(x)}</span>`).join('')}</div><button class="lk" id="i-edit">İlgi alanlarımı düzenle</button></div>`
+  : `<div class="c"><div class="ch"><h3>Hangi alanlarda kampanya görmek istersin?</h3></div><p style="color:var(--mute);font-size:15px">İlgi alanlarını seç; planına uygun kampanyaları bunlara göre hazırlayalım.</p><div class="ichips" id="ints">${INTS.map((x, i) => `<button type="button" class="chip" data-int="${i}" aria-pressed="${st.ints.includes(x)}">${x}</button>`).join('')}</div><button class="btn pri wide" id="i-go" style="margin-top:14px">Kaydet</button></div>`;
 const V_HOME = () => {
-  const inc = income(), sp = spent(), l = left(), overs = st.cats.filter(c => c.lim && c.a > c.lim), ti = todayIdx();
+  if (hf && !st.cats.some(c => c.id === hf)) hf = 0;
+  const inc = income(), sp = spent(), l = left(), selc = st.cats.find(c => c.id === hf), stx = selc ? st.tx.filter(t => t.cat === selc.id) : [], overs = st.cats.filter(c => c.lim && c.a > c.lim && (!hf || c.id === hf)), ti = todayIdx();
   const todo = [['Bankalarını seç', st.banks.length > 0, 'bank'], ['Gelirini gir', inc > 0, 'set'], ['Giderlerini başlat', st.cats.length > 0, 'tx'], ['İlk limitini koy', st.cats.some(c => c.lim), 'lim'], ['Bir hayal ekle', st.dreams.length > 0, 'dream'], ['İlk Finans 101 serisi', doneDays() > 0, 'learn']];
   const dn = todo.filter(t => t[1]).length;
   return `<div class="g2"><div class="g">
-    <div class="c heroc"><small>${AY[new Date().getMonth()]} ayında kalan</small><div class="big">${fmt(l)}</div>
-      <div class="row"><div>Gelir<b>${fmt(inc)}</b></div><div>Gider<b>${fmt(sp)}</b></div><div>Birikim oranı<b>%${inc ? Math.round(Math.max(l, 0) / inc * 100) : 0}</b></div></div>
-      <div class="stack">${st.cats.map(c => `<span style="flex:${c.a || .001};background:${c.c}"></span>`).join('')}</div></div>
-    <div class="c"><div class="ch"><h3>Kategorilerin</h3><button class="lk" data-v="tx">Tümü</button></div>${st.cats.length ? [...st.cats].sort((a, b) => b.a - a.a).slice(0, 5).map(catRow).join('') : `<div class="empty">Henüz kategori yok.<br><button class="btn pri" id="h-cat">Kategori ekle</button></div>`}
-      ${st.mode === 'avg' && st.cats.some(c => c.est) ? '<p class="small">"Tahmini" kategoriler ortalama dağılımla hesaplandı. Dokunup gerçek rakamını yazabilirsin.</p>' : ''}</div>
+    <div class="c heroc"><div class="hgrid"><div><small>${AY[new Date().getMonth()]} ayında kalan</small><div class="big">${fmt(l)}</div>
+      <div class="row"><div>Gelir<b>${fmt(inc)}</b></div><div>Gider<b>${fmt(sp)}</b></div><div>Birikim oranı<b>%${inc ? Math.round(Math.max(l, 0) / inc * 100) : 0}</b></div></div></div>${donut()}</div>
+      <div class="stack">${st.cats.map(c => `<button type="button" class="sg${hf && c.id !== hf ? ' dim' : ''}" data-slice="${c.id}" aria-label="${esc(c.n)} filtresi" style="flex:${c.a || .001};background:${c.c}"></button>`).join('')}</div>
+      ${st.cats.some(c => c.a > 0) ? `<div class="legend">${st.cats.filter(c => c.a > 0).map(c => `<button type="button" data-slice="${c.id}" aria-pressed="${c.id === hf}"><i style="background:${c.c}"></i>${esc(c.n)}</button>`).join('')}</div>` : ''}</div>
+    ${selc ? `<div class="c"><div class="ch"><h3>Kategorilerin · ${esc(selc.n)}</h3><button class="lk" data-slice="0">Filtreyi kaldır</button></div>${catRow(selc)}<div class="flt"><span>Giderin %${sp ? Math.round(selc.a / sp * 100) : 0}'i</span>${inc ? `<span>Gelirin %${Math.round(selc.a / inc * 100)}'i</span>` : ''}${selc.lim ? `<span>Limit ${fmt(selc.lim)}</span>` : ''}</div>
+      <p class="sgh">Bu kategorideki harcamalar</p>${stx.length ? stx.slice(0, 6).map(t => { const dt = new Date(t.d); return `<div class="txl"><span><b>${dt.getDate()} ${AY[dt.getMonth()]}</b>${t.note ? `<br><small>${esc(t.note)}</small>` : ''}</span><b>−${fmt(t.a)}</b></div>`; }).join('') : '<div class="empty" style="padding:14px">Bu kategoriye henüz tek tek harcama eklemedin.</div>'}</div>`
+    : `<div class="c"><div class="ch"><h3>Kategorilerin</h3><button class="lk" data-v="tx">Tümü</button></div>${st.cats.length ? [...st.cats].sort((a, b) => b.a - a.a).slice(0, 5).map(catRow).join('') : `<div class="empty">Henüz kategori yok.<br><button class="btn pri" id="h-cat">Kategori ekle</button></div>`}
+      ${st.mode === 'avg' && st.cats.some(c => c.est) ? '<p class="small">"Tahmini" kategoriler ortalama dağılımla hesaplandı. Dokunup gerçek rakamını yazabilirsin.</p>' : ''}${st.cats.some(c => c.a > 0) ? '<p class="small">Grafikteki bir dilime dokunarak kategoriye göre filtreleyebilirsin.</p>' : ''}</div>`}
     <div class="c dark"><div class="ch"><b>Bankalarını bağla</b><span class="pill">Yakında</span></div><p style="font-size:14px;color:#C9B5A5">Açık bankacılık bağlantısı gelince harcamaların kendiliğinden kategorisine düşecek.</p><div class="tx"><i style="background:#14a38b">G</i><div>Market alışverişi<small>Gıda · otomatik</small></div><b>−642 ₺</b></div><button class="btn wht" style="margin-top:14px;min-height:44px" data-v="bank">Bankalarım</button></div>
   </div><div class="g">
     ${dn < todo.length ? `<div class="c"><div class="ch"><h3>Başlarken</h3><span class="pill">${dn}/${todo.length}</span></div><div class="todo">${todo.map(t => `<button type="button" class="${t[1] ? 'ok' : ''}" data-v="${t[2]}"><i>${t[1] ? '✓' : ''}</i><span>${t[0]}</span><span>${t[1] ? '' : '›'}</span></button>`).join('')}</div></div>` : ''}
-    <div class="c"><div class="streakc"><span class="flm">${FLAME(32)}</span><div><h3>${ti >= 0 ? `Bugünün serisi: ${SERIES[ti][0]}` : 'Bugünkü serini bitirdin'}</h3><p style="color:var(--mute);font-size:14px">${doneDays()} gün seri · ${st.xp} XP</p></div></div>${weekStrip()}${ti >= 0 ? `<button class="btn pri wide" style="margin-top:14px" data-lesson="${ti}">Seriye başla</button>` : ''}</div>
+    ${suggest()}
     ${overs.length ? `<div class="c"><h3>Limit uyarıları</h3>${overs.map(c => `<div class="ins"><i style="background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)">!</i><span><b>${esc(c.n)}</b> limitini ${fmt(c.a - c.lim)} aştın.</span></div>`).join('')}</div>` : ''}
     <div class="c"><div class="ch"><h3>Hayalin</h3><button class="lk" data-v="dream">Tümü</button></div>${st.dreams.length ? dreamCard(st.dreams[0]) : `<div class="empty">Biriktirmek istediğin bir şey var mı?<br><button class="btn pri" id="h-dream">Hayal ekle</button></div>`}</div>
+    ${intsCard()}
+    <div class="c"><div class="streakc"><span class="flm">${FLAME(32)}</span><div><h3>${ti >= 0 ? `Günün mini serisi: ${SERIES[ti][0]}` : 'Bugünkü serini bitirdin'}</h3><p style="color:var(--mute);font-size:14px">${doneDays()} gün seri · ${st.xp} XP</p></div></div>${weekStrip()}${ti >= 0 ? `<button class="btn ghost wide" style="margin-top:14px" data-lesson="${ti}">Seriye başla</button>` : ''}</div>
   </div></div>`;
 };
 const V_TX = () => `<div class="g2"><div class="c"><div class="ch"><h3>Bu ayki kategorilerin</h3><button class="lk" id="x-cat">+ Kategori</button></div>${st.cats.length ? [...st.cats].sort((a, b) => b.a - a.a).map(catRow).join('') : '<div class="empty">Henüz kategori yok.</div>'}<p class="small">Bir kategoriye dokunarak tutarını, adını ya da limitini değiştirebilirsin.</p></div>
@@ -710,7 +839,7 @@ const V_SET = () => `<div class="g2"><div class="c"><h3>Gelirin</h3>
   <div class="c"><h3>Verilerin</h3><p style="color:var(--mute);font-size:15px;margin-top:6px">Girdiğin rakamlar bu cihazda tutulur. İstatistiğe izin verdiysen, ürünü geliştirmek için adın olmadan özet kullanım bilgisi alırız.</p><p class="small"><a href="aydinlatma.html">Aydınlatma Metni</a> · <a href="cerez.html">Çerez Politikası</a></p><div class="row2"><button class="btn ghost" id="s-ck">Çerez tercihleri</button><button class="btn ghost" id="s-reset">Hesabı sıfırla</button></div></div></div></div>`;
 const VFN = { home: V_HOME, tx: V_TX, lim: V_LIM, dream: V_DREAM, learn: V_LEARN, rep: V_REP, bank: V_BANK, set: V_SET };
 
-const render = () => {
+const render = keep => {
   const v = VFN[st.v] ? st.v : 'home';
   $('vtitle').textContent = VIEWS.find(x => x[0] === v)[1];
   $('daypill').textContent = `Deneyim sürümü · Gün ${DAY()}/7`; $('sidepill').textContent = `Deneyim sürümü · Gün ${DAY()}/7`;
@@ -730,12 +859,18 @@ const render = () => {
     on('s-ck', () => openConsent(true));
     on('s-reset', () => { try { localStorage.removeItem('bp_app2'); } catch (e) {} location.hash = 'deneyim'; location.reload(); });
   }
-  window.scrollTo(0, 0);
+  if (v === 'home') {
+    const box = $('ints'); if (box) box.addEventListener('click', e => { const b = e.target.closest('[data-int]'); if (!b) return; const x = INTS[+b.dataset.int], on = st.ints.includes(x); st.ints = on ? st.ints.filter(y => y !== x) : [...st.ints, x]; b.setAttribute('aria-pressed', !on); });
+    on('i-go', () => { if (!st.ints.length) { toast('En az bir alan seç'); return; } st.intsDone = true; persist(); atrack('interests', { ints: st.ints.join(' | '), n: st.ints.length }); render(true); });
+    on('i-edit', () => { st.intsDone = false; render(true); });
+  }
+  if (!keep) window.scrollTo(0, 0);
 };
 const showObEdit = () => { const [html, bind] = OB[1](); sheet.innerHTML = `<button class="xx" id="sx" aria-label="Kapat">×</button>${html.replace(/<div class="obdots"[\s\S]*?<\/div>/, '')}`; ov.hidden = false; bind(); $('sx').addEventListener('click', closeSheet); $('obb').hidden = true; $('obn').textContent = 'Kaydet'; $('obn').addEventListener('click', closeSheet); };
 
 document.querySelector('.app').addEventListener('click', e => {
   const v = e.target.closest('[data-v]'); if (v) { if (v.dataset.v === 'more') { moreSheet(); return; } st.v = v.dataset.v; persist(); atrack('view', { v: st.v }); render(); return; }
+  const sl = e.target.closest('[data-slice]'); if (sl) { const k = +sl.getAttribute('data-slice'); hf = k && k !== hf ? k : 0; if (hf) { const cc = st.cats.find(x => x.id === hf); atrack('home_filter', { n: cc ? cc.n : '' }); } render(true); return; }
   const c = e.target.closest('[data-cat]'); if (c) { editCat(+c.dataset.cat); return; }
   const d = e.target.closest('[data-dream]'); if (d) { editDream(+d.dataset.dream); return; }
   const l = e.target.closest('[data-lesson]'); if (l && !l.disabled) { lesson(+l.dataset.lesson); return; }
