@@ -3,7 +3,7 @@
 Bu klasör yayına hazır statik sitedir.
 - Tanıtım sayfası: `index.html`
 - Deneyim uygulaması: `index.html#deneyim`
-- Metinler: `aydinlatma.html`, `cerez.html` (iletişim: humikas.dev@gmail.com)
+- Metinler: `aydinlatma.html`, `cerez.html` (iletişim: humeyra.sezgiin@gmail.com)
 
 Veriler yalnızca ziyaretçinin çerez tercihine göre Firebase Cloud Firestore'a yazılır, anonim kullanılır ve her kayıt **ilk ziyaretten 30 gün sonra** otomatik silinir (`expireAt` alanı + TTL politikası).
 
