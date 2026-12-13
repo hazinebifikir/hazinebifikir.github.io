@@ -36,6 +36,15 @@ service cloud.firestore {
         && request.resource.data.fb is string && request.resource.data.fb.size() <= 500;
       allow read, update, delete: if false;
     }
+    // Devam kodu yedeği: belge adı kodun SHA-256 özeti (64 karakter), içerik kodla şifreli. Adı bilmeyen okuyamaz; listelenemez.
+    match /restore/{key} {
+      allow get, delete: if signedIn() && key.size() == 64;
+      allow create, update: if signedIn() && key.size() == 64
+        && request.resource.data.keys().hasOnly(['c', 'iv', 'v', 'at', 'expireAt'])
+        && request.resource.data.c is string && request.resource.data.c.size() < 400000
+        && request.resource.data.iv is string && request.resource.data.expireAt is timestamp;
+      allow list: if false;
+    }
     match /{document=**} { allow read, write: if false; }
   }
 }

@@ -3,921 +3,325 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hazine asistanı demo</title>
-<meta name="claude:search" content="Hazine adlı bütçe asistanının canlı demosu: telefon çerçevesinde sohbet eden, harcama, limit, abonelik, hayal ve küsurat agent'larını çalıştıran bir mini uygulama; "şunu alabilir miyim", tasarruf, maaş planı, kart borcu gibi senaryoları da yanıtlar. Yanındaki perde arkası panelinde hangi agent'ın, hangi aracın ve hangi parametrenin kullanıldığı ile rakam doğrulaması görünür. Ceviz kahvesi ve altın renklerde, buzlu cam (liquid glass) görünümlü bir fintech prototipi.">
-<script>if(location.hash==="#gomulu")document.documentElement.classList.add("gomulu")</script>
+<title>Hazine Asistanı</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#F6EEE7,#140c07);--ink:light-dark(#2a1a10,#f3e8de);--mut:light-dark(#7a6455,#b9a493);--card:light-dark(#fff,#21150d);--line:light-dark(#e6d6c8,#3a2819);--wal:#7A4A2C;--wal2:#5E3820;--gold:#E8B23A;--ok:#4fb37a;--warn:#E8B23A;--bad:#e2604a}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{--gold:#E8B23A;--ok:#9be0b6;--bad:#ffb3a5}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-button{cursor:pointer}
+html,body{height:100%}
+body{margin:0;color:#fff;font:15px/1.45 Manrope,system-ui,sans-serif;background:radial-gradient(120% 50% at 90% 0%,rgba(232,178,58,.45),transparent 60%),linear-gradient(160deg,#8a5634,#5E3820 55%,#3b2213);display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bilgi{flex:none;margin:10px 12px 6px;padding:7px 10px;border-radius:12px;font-size:12px;line-height:1.35;color:#2a1a10;background:rgba(246,238,231,.88)}
+.feed{flex:1;overflow-y:auto;padding:6px 12px 10px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:90%;padding:10px 13px;border-radius:18px}
+.me{align-self:flex-end;background:var(--gold);color:#2a1a10;border-bottom-right-radius:6px;font-weight:600}
+.bot{align-self:flex-start;width:90%;border-bottom-left-radius:6px;background:rgba(255,255,255,.13);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.24)}
+.bot p{margin:0 0 8px}.bot p:last-child{margin:0}
+.tag{display:inline-block;font-size:12px;color:#2a1a10;background:rgba(255,255,255,.78);border-radius:99px;padding:1px 8px;margin-bottom:6px;font-weight:700}
+.big{font-size:28px;font-weight:800;line-height:1.1;margin:2px 0 6px}
+.note{font-size:13px;color:#f0dccb}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;margin:6px 0}
+.bar{grid-column:1/-1;height:7px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}.bar i{display:block;height:100%;background:var(--gold)}.bar i.ok{background:#4fb37a}.bar i.bad{background:#e2604a}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}.kv div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}.kv small{display:block;font-size:12px;color:#f0dccb}.kv b{font-size:16px}
+.act{margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,.14);border:1px dashed rgba(255,255,255,.45)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btns button{min-height:42px;border:0;border-radius:12px;padding:0 14px;font-weight:700;background:var(--gold);color:#2a1a10}
+.btns button.sec{background:rgba(255,255,255,.2);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.sug button,.chips button{min-height:36px;border-radius:99px;padding:0 12px;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
+.chips{flex:none;display:flex;gap:8px;overflow-x:auto;padding:2px 12px 8px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent}.chips button{flex:none}
+.ask{flex:none;display:flex;gap:8px;margin:0 10px 12px;padding:6px;border-radius:22px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.24)}
+.ask:focus-within{outline:2px solid var(--gold)}
+.ask input{flex:1;border:0;background:transparent;padding:0 10px;font-size:16px;min-height:44px;outline:none}.ask input::placeholder{color:#ead5c4}
+.ask button{width:44px;height:44px;border-radius:50%;border:0;background:var(--gold);color:#2a1a10;font-weight:800;font-size:18px}
+.gunler{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.gunler button{width:44px;height:40px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+.chip{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;color:#2a1a10}.c-ok{background:var(--ok)}.c-yak{background:var(--gold)}.c-as{background:var(--bad)}
+.typing{display:flex;gap:5px;padding:14px 16px}.typing i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.4;animation:tb 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tb{50%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-html.gomulu body{background:#3b2213}html.gomulu body>header,html.gomulu .side{display:none!important}
-html.gomulu main{display:block;padding:0;max-width:none}html.gomulu .phone{position:static;max-width:none;height:100svh;min-height:0;border-radius:0;padding:0;box-shadow:none}html.gomulu .scr{border-radius:0}
 </style>
 </head>
 <body>
-
-<style>
-header{background:var(--wal2);color:#fff;padding:20px 16px 18px}
-header .in{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between}
-header h1{margin:0;font-size:clamp(28px,4vw,44px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
-header h1 b{color:var(--gold)}
-header p{margin:4px 0 0;color:#e9d6c6;max-width:60ch}
-.demo-not{font-size:13px;color:#e9d6c6;border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 12px}
-</style>
-<header><div class="in">
- <div><h1><b>Hazine</b> asistanı, canlı demo</h1>
- <p>Tek sohbet, arkada agent'lar. Rakamları kod hesaplar, eşikler parametre deposundan gelir, para hareketi yalnızca onayla olur.</p></div>
- <span class="demo-not">Örnek veri · kural tabanlı senaryo motoru, LLM yok</span>
-</div></header>
-
-<style>
-main{max-width:1240px;margin:auto;padding:24px 16px 48px;display:grid;grid-template-columns:400px minmax(0,1fr);gap:28px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.phone{position:sticky;top:16px;width:100%;max-width:400px;margin:auto;height:min(820px,calc(100vh - 32px));min-height:600px;border-radius:44px;padding:10px;background:#1a0f08;box-shadow:0 30px 60px -20px rgba(60,30,10,.55)}
-@media(max-width:900px){.phone{position:relative;top:0;height:760px}}
-.scr{position:relative;height:100%;border-radius:36px;overflow:hidden;color:#fff;display:flex;flex-direction:column;
- background:radial-gradient(120% 60% at 90% 0%,rgba(232,178,58,.55),transparent 60%),radial-gradient(90% 60% at 0% 100%,rgba(232,178,58,.25),transparent 60%),linear-gradient(160deg,#8a5634,#5E3820 55%,#3b2213)}
-.glass{background:rgba(255,255,255,.12);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.24);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-.bilgi{flex:none;margin:0 14px 8px;padding:6px 10px;border-radius:12px;font-size:12px;line-height:1.35;color:#2a1a10;background:rgba(246,238,231,.85)}
-.saat{flex:none;min-height:44px;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.16);color:#fff;padding:2px 10px;font-weight:700;font-size:14px;text-align:right;line-height:1.1}.saat small{display:block;font-size:11px;font-weight:500;color:#f0dccb}
-.top{flex:none;display:flex;align-items:center;gap:10px;padding:18px 18px 10px}
-.logo{width:36px;height:36px;border-radius:10px;background:var(--wal2);display:grid;place-items:center;border:1px solid rgba(255,255,255,.25)}
-.top b{font-size:18px}.top small{display:block;color:#f0dccb;font-size:13px;line-height:1.2}
-.feed{flex:1;overflow-y:auto;padding:6px 14px 10px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
-.msg{max-width:88%;padding:10px 13px;border-radius:18px;font-size:15px;line-height:1.45}
-.me{align-self:flex-end;background:var(--gold);color:#2a1a10;border-bottom-right-radius:6px;font-weight:600}
-.bot{align-self:flex-start;border-bottom-left-radius:6px;width:88%}
-.bot p{margin:0 0 8px}.bot p:last-child{margin:0}
-.tag{display:inline-block;font-size:12px;color:#2a1a10;background:rgba(255,255,255,.75);border-radius:99px;padding:1px 8px;margin-bottom:6px;font-weight:600}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;margin:6px 0}
-.bar{grid-column:1/-1;height:7px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
-.bar i{display:block;height:100%;border-radius:9px;background:var(--gold)}
-.bar i.ok{background:var(--ok)}.bar i.bad{background:var(--bad)}
-.chip{font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;color:#2a1a10}
-.c-iyi{background:#9be0b6}.c-yak{background:var(--gold)}.c-as{background:#ffb3a5}
-.big{font-size:30px;font-weight:800;line-height:1.1;margin:2px 0 4px}
-.note{font-size:13px;color:#f0dccb}
-.act{margin-top:8px;padding:10px;border-radius:14px;background:rgba(255,255,255,.16);border:1px dashed rgba(255,255,255,.45)}
-.act button,.sheet button,.sug button{min-height:44px;border:0;border-radius:12px;padding:0 16px;font-weight:700;background:var(--gold);color:#2a1a10}
-.act button.sec{background:rgba(255,255,255,.2);color:#fff}
-.act .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.mini{min-height:36px;border:0;border-radius:10px;padding:0 12px;font-weight:700;font-size:13px;background:var(--gold);color:#2a1a10}.mini.sec{background:rgba(255,255,255,.2);color:#fff}
-button:disabled{opacity:.45;cursor:default}
-.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.sug button{min-height:36px;border-radius:99px;padding:0 12px;font-size:13px;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35)}
-.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
-.kv div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}.kv small{display:block;font-size:12px;color:#f0dccb}.kv b{font-size:17px}
-.typing{display:flex;gap:5px;padding:14px 16px}.typing i{width:7px;height:7px;border-radius:50%;background:#fff;opacity:.4;animation:tb 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
-@keyframes tb{50%{opacity:1;transform:translateY(-3px)}}
-.warn{background:rgba(226,96,74,.25);border:1px solid rgba(255,179,165,.6);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:14px}
-.chipbar{flex:none;display:flex;align-items:center;gap:4px;padding:2px 6px 6px}
-.chips{flex:1;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.4) transparent;padding:2px 2px 6px}
-.nav{flex:none;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;font-size:20px;line-height:1;padding:0}
-.chips button{scroll-snap-align:start;flex:none;min-height:36px;border-radius:99px;padding:0 13px;font-size:14px;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3)}
-.ask{flex:none;display:flex;gap:8px;margin:0 12px 14px;padding:6px;border-radius:22px}
-.ask input{flex:1;border:0;background:transparent;color:#fff;padding:0 10px;font-size:16px;min-height:44px}
-.ask input::placeholder{color:#ead5c4}
-.ask input:focus-visible{outline:none}.ask:focus-within{outline:2px solid var(--gold);outline-offset:2px}
-.ask button{width:44px;height:44px;border-radius:50%;border:0;background:var(--gold);color:#2a1a10;font-weight:800;font-size:18px}
-.sheet{position:absolute;inset:0;background:rgba(20,10,4,.55);display:none;align-items:end}
-.sheet.on{display:flex}
-.sheet .in{width:100%;background:#fbf6f1;color:#2a1a10;border-radius:26px 26px 0 0;padding:20px 18px 24px}
-.sheet h3{margin:0 0 4px;font-size:18px}
-.sheet .dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:12px 0}
-.sheet .dl span{color:#7a6455}
-.sheet input{width:100%;min-height:48px;border:1px solid #d9c6b6;border-radius:12px;padding:0 12px;font-size:20px;letter-spacing:.3em;text-align:center;background:#fff}
-.sheet .btns{display:flex;gap:8px;margin-top:12px}.sheet .btns button{flex:1}
-.sheet .btns .sec{background:#eadccf}
-.sheet .err{color:#b33a26;font-size:13px;min-height:18px}
-</style>
-<main>
-<div class="phone"><div class="scr" id="scr">
- <div class="top"><div class="logo"><svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="#E8B23A"/><circle cx="11" cy="11" r="6" fill="none" stroke="#a87512" stroke-width="1.6"/></svg></div>
-  <div style="flex:1"><b>Hazine</b><small id="altbaslik">Hoş geldin · Aralık dönemi</small></div>
-  <button type="button" class="saat" id="saat" aria-label="Demo gününü bir sonraki ödeme gününe ilerlet"><small>Demo günü</small><b id="saatV">13 Ara</b> ›</button></div>
- <div class="bilgi">Demo: gerçek bir yapay zekâ değil, kodla yazılmış senaryo motoru. Tanımadığı soruda uydurmaz, söyler. Soru alanına kişisel bilgi yazma.</div>
- <div class="feed" id="feed" aria-live="polite"></div>
- <div class="chipbar"><button type="button" class="nav" id="chL" aria-label="Önceki öneriler">‹</button><div class="chips" id="chips"></div><button type="button" class="nav" id="chR" aria-label="Sonraki öneriler">›</button></div>
- <form class="ask glass" id="ask"><input id="q" placeholder="Hazine'ye sor…" autocomplete="off" aria-label="Soru"><button aria-label="Gönder">↑</button></form>
- <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Onay ekranı"><div class="in">
-  <h3 id="sheetH">Bankanın onay ekranı</h3>
-  <div class="note" style="color:#7a6455" id="sheetN">Simülasyon. Asistan yalnızca talep açar; para bu ekranda, senin onayınla hareket eder.</div>
-  <div class="dl" id="sheetDl"></div>
-  <div id="codeW"><label for="code" style="font-size:14px">SMS doğrulama kodu (demo kodu: 246810)</label>
-  <input id="code" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
-  <div class="err" id="err"></div>
-  <div class="btns"><button class="sec" id="vazgec" type="button">Vazgeç</button><button id="onayla" type="button">Onayla</button></div>
- </div></div>
-</div></div>
-
-<style>
-.side h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
-.side>p{margin:0 0 18px;color:var(--mut);max-width:65ch}
-.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:18px}
-.box h3{margin:0 0 10px;font-size:17px}
-.log{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto}
-.ev{border-left:3px solid var(--wal);padding:4px 0 4px 12px;font-size:14px}
-.ev b{font-size:15px}.ev .m{color:var(--mut)}
-.ev code{font-size:13px;background:light-dark(#f3e8de,#2d1d12);padding:1px 6px;border-radius:6px}
-.ev .v-ok{color:var(--ok);font-weight:700}.ev .v-no{color:var(--bad);font-weight:700}
-.ev.blk{border-left-color:var(--bad)}.ev.act{border-left-color:var(--gold)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.f label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
-.f small{display:block;color:var(--mut);font-size:13px}
-.f input,.f select{width:100%;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:0 10px;font-size:16px}
-.f input[type=range]{padding:0;accent-color:var(--wal)}
-.f input[type=checkbox]{width:22px;min-height:22px;accent-color:var(--wal);vertical-align:middle}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:var(--mut);font-weight:600}
-td.src{color:var(--mut)}
-.k{font-weight:700;color:var(--wal)}
-:root[data-theme=dark] .k{color:var(--gold)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .k{color:var(--gold)}}
-.qs{display:grid;gap:12px}.qs h4{margin:0 0 6px;font-size:14px;color:var(--mut);font-weight:600}.qs div div{display:flex;flex-wrap:wrap;gap:6px}
-.qs button{min-height:40px;border-radius:99px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-size:14px;text-align:left}
-.qs button:hover{border-color:var(--wal)}
-.tbtn{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-weight:600}
-</style>
-<section class="side">
- <h2>Perde arkası</h2>
- <p>Bu demoda dil modeli yok: sorular anahtar kelime ve kalıplarla tanınır, cevapları kod üretir. Gerçek üründe niyeti anlama ve cevabı yazma işini bir LLM üstlenir, rakamlar yine aynı koddan gelir. Telefonda bir soru sor ya da kısayollara dokun. Burada hangi agent'ın çalıştığı, hangi MCP aracının çağrıldığı, hangi parametrenin hangi kaynaktan geldiği ve cevaptaki her rakamın doğrulanıp doğrulanmadığı görünür. Parametreleri değiştirince son soru yeniden hesaplanır.</p>
-
- <div class="box"><h3>Sunumda denenecek sorular</h3><div class="qs" id="qs"></div></div>
-
- <div class="box"><h3>Tanınmayan sorular <span class="m" id="bsay" style="font-weight:400;color:var(--mut)">(0)</span></h3><div id="blist" class="m" style="color:var(--mut);font-size:14px">Henüz yok. Demo sırasında tanınmayan her soru burada birikir; gerçek üründe bu liste yeni senaryoların kaynağıdır.</div></div>
-
- <div class="box"><h3>Çalışma kaydı</h3><div class="log" id="log"><div class="ev m">Henüz soru yok.</div></div>
-  <div style="margin-top:12px"><button class="tbtn" id="fake" type="button">Uydurma rakam testini çalıştır</button></div></div>
-
- <div class="box"><h3>Parametreler</h3>
-  <div class="grid">
-   <div class="f"><label for="seg">Segment</label><select id="seg"><option value="genel">Genel</option><option value="ogrenci">Öğrenci</option></select><small>Segment değeri varsa genel değerin önüne geçer</small></div>
-   <div class="f"><label><input type="checkbox" id="kis" checked> Kullanıcı ayarlarını uygula</label><small>Bu kullanıcı limit uyarısını %70'e çekmiş</small></div>
-   <div class="f"><label for="esik">Genel limit uyarı eşiği: <span id="esikV" class="k"></span></label><input type="range" id="esik" min="50" max="95" step="5"></div>
-   <div class="f"><label for="taban">Küsurat tabanı (genel)</label><select id="taban"><option>1</option><option>5</option><option>10</option></select><small>₺; öğrencide segment değeri 1 ₺</small></div>
-   <div class="f"><label for="tol">Abonelik periyot toleransı</label><input type="number" id="tol" min="0" max="7"><small>gün</small></div>
-   <div class="f"><label for="kmad">Olağandışı harcama katsayısı (k)</label><input type="number" id="kmad" min="1" max="6" step="0.5"><small>eşik = medyan + k × MAD</small></div>
-   <div class="f"><label for="pay">Bütçe güvenlik payı</label><input type="number" id="pay" min="0" step="1000"><small>₺; ay sonu kalanından hep ayrılır (hayal ve "alabilir miyim" hesapları)</small></div>
-   <div class="f"><label for="enf">Yıllık enflasyon varsayımı</label><input type="text" id="enf" inputmode="decimal" placeholder="boş: onaylı değer yok"><small>Örn. 0,25. Boşken enflasyonlu senaryo gösterilmez</small></div>
-  </div>
-  <h3 style="margin-top:18px">Şu an geçerli değerler</h3>
-  <div class="scroll"><table><thead><tr><th>Parametre</th><th>Değer</th><th>Kaynak</th></tr></thead><tbody id="ptab"></tbody></table></div>
- </div>
-</section>
-</main>
+<div class="bilgi">Önizleme: senin girdiğin rakamlarla çalışan kural tabanlı bir asistan, yapay zekâ değildir. Tanımadığı soruda uydurmaz. Soru alanına kişisel bilgi yazma.</div>
+<div class="feed" id="feed" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form class="ask" id="ask"><input id="q" placeholder="Hazine'ye sor ya da yaz: markete 450 harcadım" autocomplete="off" aria-label="Soru"><button aria-label="Gönder">↑</button></form>
 
 <script>
 {
-// ---------- yardımcılar ----------
-let BUGUN = new Date(2026, 11, 13); const DONEM_BAS = new Date(2026, 11, 1), DONEM_BIT = new Date(2026, 11, 31);
-const GUN = 864e5, gun = (a, b) => Math.round((b - a) / GUN);
-const tl = k => Math.round(k / 100).toLocaleString('tr-TR') + ' ₺';
-const tl2 = k => (k / 100).toLocaleString('tr-TR', {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' ₺';
-const AY = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const $ = id => document.getElementById(id), feed = $('feed');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const med = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m-1] + s[m]) / 2; };
-const ayYil = n => { const t = new Date(2026, 11 + n, 1); return `${AY[t.getMonth()]} ${t.getFullYear()}`; };
+const tl = x => Math.round(x).toLocaleString('tr-TR') + ' ₺';
+const norm = t => String(t).toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'}[c])).replace(/\s+/g, ' ').trim();
+const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HEDEF = location.origin === 'null' ? '*' : location.origin;
+const gomulu = parent !== window;
+const olay = (ev, d = {}) => { if (gomulu) try { parent.postMessage({hazineAsistan: 1, ev, d}, HEDEF); } catch (e) {} };
 
-// ---------- parametre deposu ----------
-const DEMO = 'demo örneği · gerçekte TCMB/BDDK tablosundan';
-const P = [
- {ad:'limit.uyari_esigi', kapsam:'global', deger:0.80, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'limit.uyari_esigi', kapsam:'kullanici', kimlik:'u-42', deger:0.70, gecerlilik:'2026-12-01', kaynak:'kullanıcı ayarı'},
- {ad:'projeksiyon.min_gun', kapsam:'global', deger:5, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'abonelik.periyotlar_gun', kapsam:'global', deger:[7,30,365], gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'abonelik.tolerans_gun', kapsam:'global', deger:3, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'abonelik.tutar_sapma', kapsam:'global', deger:0.10, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'abonelik.haric_kategoriler', kapsam:'global', deger:['Kira','Faturalar'], gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'abonelik.min_tekrar', kapsam:'global', deger:2, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'anomali.k_mad', kapsam:'global', deger:3.5, gecerlilik:'2026-01-01', kaynak:'istatistik standardı'},
- {ad:'butce.guvenlik_payi_tl', kapsam:'global', deger:5000, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'hayal.oneri_ust_tl', kapsam:'global', deger:5000, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'hayal.yillik_enflasyon', kapsam:'global', deger:null, gecerlilik:'2026-01-01', kaynak:'uyum onayı bekliyor'},
- {ad:'hayal.max_ay', kapsam:'global', deger:600, gecerlilik:'2026-01-01', kaynak:'teknik sınır'},
- {ad:'aksiyon.max_tutar_tl', kapsam:'global', deger:20000, gecerlilik:'2026-01-01', kaynak:'risk kararı'},
- {ad:'otomatik_odeme.ust_tl', kapsam:'global', deger:1500, gecerlilik:'2026-01-01', kaynak:'talimat varsayılanı'},
- {ad:'otomatik_odeme.max_artis', kapsam:'global', deger:0.15, gecerlilik:'2026-01-01', kaynak:'risk kararı'},
- {ad:'aksiyon.kod_esigi_tl', kapsam:'global', deger:1000, gecerlilik:'2026-01-01', kaynak:'risk kararı'},
- {ad:'kusurat.taban_tl', kapsam:'global', deger:10, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'kusurat.taban_tl', kapsam:'segment', kimlik:'ogrenci', deger:1, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'maas.kendine_ode_orani', kapsam:'global', deger:0.10, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'tasarruf.disaridan_yemek_azaltma', kapsam:'global', deger:0.5, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
- {ad:'kart.asgari_oran', kapsam:'global', deger:0.20, gecerlilik:'2026-01-01', kaynak:DEMO},
- {ad:'kart.aylik_akdi_faiz', kapsam:'global', deger:0.035, gecerlilik:'2026-01-01', kaynak:DEMO},
- {ad:'kart.ornek_sabit_odeme_tl', kapsam:'global', deger:3000, gecerlilik:'2026-01-01', kaynak:'ürün kararı'},
-];
-const ctx = {segment:'genel', kullanici:'u-42', kisisel:true};
-function al(ad, iz) {
- const ad_ = P.filter(k => k.ad === ad && k.gecerlilik <= iso(BUGUN));
- const sira = [['kullanici', ctx.kisisel ? ctx.kullanici : '__yok'], ['segment', ctx.segment], ['global', undefined]];
- for (const [kap, kim] of sira) {
-  const u = ad_.filter(k => k.kapsam === kap && k.kimlik === kim).sort((a, b) => a.gecerlilik < b.gecerlilik ? 1 : -1);
-  if (u.length) { if (iz) iz[ad] = {deger: u[0].deger, kaynak: `${kap} · ${u[0].kaynak}`}; return u[0].deger; }
- }
- throw new Error('Parametre tanımsız: ' + ad);
-}
-const glob = ad => P.find(k => k.ad === ad && k.kapsam === 'global');
+// ---------- parametreler (kodda sabit sayı yok) ----------
+const P = {guvenlik_orani: 0.10, yaklasan_gun: 3, tasarruf_orani: 0.10, max_tutar: 1000000};
 
-// ---------- örnek veri (tohumlu, her açılışta aynı) ----------
-let s = 20261213; const rnd = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
-const SOZLUK = {'MIGROS':'Gıda','A101':'Gıda','BIM':'Gıda','YEMEKSEPETI':'Gıda','GETIR':'Gıda','KAHVE DUNYASI':'Gıda',
- 'ISTANBULKART':'Ulaşım','SHELL':'Ulaşım','OPET':'Ulaşım','UBER':'Ulaşım','CINEMAXIMUM':'Eğlence','BILETIX':'Eğlence','STEAM':'Eğlence',
- 'LCW':'Giyim','ZARA':'Giyim','HEPSIBURADA ELEKTRONIK':'Elektronik','TEKNOSA':'Elektronik','IGDAS':'Faturalar','ENERJISA':'Faturalar','TURKCELL':'Faturalar',
- 'NETFLIX.COM':'Abonelikler','SPOTIFY':'Abonelikler','ICLOUD':'Abonelikler','FITLIFE SPOR SALONU':'Abonelikler','EFT KIRA':'Kira'};
-const DISARIDAN = ['YEMEKSEPETI', 'GETIR', 'KAHVE DUNYASI'];
-const ISL = []; let id = 1;
-const ekle = (d, a, t, sabit) => ISL.push({id: id++, tarih: d, aciklama: a, tutar: t, kategori: SOZLUK[a] || 'Diğer', sabit: !!sabit});
-const sec = a => a[Math.floor(rnd() * a.length)], ara = (x, y) => Math.round((x + rnd() * (y - x)) / 5) * 500;
-for (const m of [8, 9, 10, 11]) {
- const son = m === 11 ? 13 : new Date(2026, m + 1, 0).getDate();
- for (let d = 1; d <= son; d++) {
-  const t = new Date(2026, m, d);
-  if (d === 1) ekle(t, 'EFT KIRA', 1400000, 1);
-  if (d === 2) ekle(t, 'FITLIFE SPOR SALONU', 125000, 1);
-  if (d === 3) ekle(t, 'NETFLIX.COM', 22999, 1);
-  if (d === 8) ekle(t, 'SPOTIFY', 9999, 1);
-  if (d === 12) ekle(t, 'ICLOUD', 3999, 1);
-  if (d === 18) ekle(t, 'IGDAS', 90000 + Math.round(rnd() * 30000), 1);
-  if (d === 20) ekle(t, 'TURKCELL', 45000, 1);
-  if (d === 22) ekle(t, 'ENERJISA', 70000 + Math.round(rnd() * 20000), 1);
-  if (rnd() < .85) ekle(t, sec(['MIGROS','A101','BIM','YEMEKSEPETI','GETIR','KAHVE DUNYASI']), ara(120, 520));
-  if (rnd() < .5) ekle(t, sec(['ISTANBULKART','SHELL','OPET','UBER']), ara(100, 260));
-  if (rnd() < .1) ekle(t, sec(['CINEMAXIMUM','BILETIX','STEAM']), ara(200, 650));
-  if (rnd() < .06) ekle(t, sec(['LCW','ZARA']), ara(600, 1600));
-  if (rnd() < .05) ekle(t, 'HEPSIBURADA ELEKTRONIK', ara(250, 600));
- }
-}
-ekle(new Date(2026, 11, 9), 'ZARA', -89900);
-ekle(new Date(2026, 11, 11), 'TEKNOSA', 490000);
-ISL.sort((a, b) => a.tarih - b.tarih);
-const GELIR = 5500000, LIMIT = {'Gıda':600000,'Ulaşım':350000,'Eğlence':200000,'Giyim':250000,'Abonelikler':200000};
-const HAYAL = {ad:'Japonya tatili', hedef:9000000, biriken:2200000, aylik:600000};
-const KART = {borc: 1800000};
-const donemde = i => i.tarih >= DONEM_BAS && i.tarih <= BUGUN;
-const gecenAyAyni = i => i.tarih.getMonth() === 10 && i.tarih.getDate() <= BUGUN.getDate();
-let GECEN = gun(DONEM_BAS, BUGUN) + 1; const TOPGUN = gun(DONEM_BAS, DONEM_BIT) + 1;
-const gunAyarla = d => { BUGUN = new Date(2026, 11, d); GECEN = gun(DONEM_BAS, BUGUN) + 1; };
-// demo saati ilerlerken arada geçen günlerin günlük harcamaları da (aynı olasılıklarla) oluşur
-function gunleriYasa(hedef) {
- let top = 0, adet = 0;
- for (let d = BUGUN.getDate() + 1; d <= hedef; d++) {
-  const t = new Date(2026, 11, d), n0 = ISL.length;
-  if (rnd() < .85) ekle(t, sec(['MIGROS','A101','BIM','YEMEKSEPETI','GETIR','KAHVE DUNYASI']), ara(120, 520));
-  if (rnd() < .5) ekle(t, sec(['ISTANBULKART','SHELL','OPET','UBER']), ara(100, 260));
-  if (rnd() < .1) ekle(t, sec(['CINEMAXIMUM','BILETIX','STEAM']), ara(200, 650));
-  for (const i of ISL.slice(n0)) { top += i.tutar; adet++; }
- }
- HESAP.bakiye -= top; return {top, adet};
-}
-// hesap, faturalar ve otomatik ödeme talimatları (örnek)
-const HESAP = {bakiye: GELIR - ISL.filter(donemde).reduce((a, i) => a + i.tutar, 0)};
-const ADI = {IGDAS: 'İGDAŞ doğalgaz', TURKCELL: 'Turkcell', ENERJISA: 'Enerjisa elektrik'}, ARTIS = {IGDAS: 1.18, TURKCELL: 1, ENERJISA: 1.04};
-const FATURA = ISL.filter(i => i.sabit && i.tarih.getMonth() === 10 && i.tarih.getDate() > 13).map((i, k) => ({id: 'F-' + (k + 1), kod: i.aciklama, ad: ADI[i.aciklama] || i.aciklama, gun: i.tarih.getDate(), gecen_ay: i.tutar, tutar: Math.round(i.tutar * (ARTIS[i.aciklama] || 1) / 100) * 100, durum: 'bekliyor'}));
-const TALIMAT = new Set();
-const faturaBul = id => FATURA.find(f => f.id === id);
+// ---------- veri: uygulama (ebeveyn sayfa) bir MCP sunucusu gibi davranır ----------
+let V = null, bekleyenIstek = {}, istekNo = 1, ilkVeri = true;
+addEventListener('message', e => {
+ if (e.source !== parent || (HEDEF !== '*' && e.origin !== location.origin)) return;
+ const m = e.data; if (!m || m.hazineVeri !== 1) return;
+ V = m.veri;
+ if (m.sonuc && bekleyenIstek[m.sonuc.istek_id]) { bekleyenIstek[m.sonuc.istek_id](m.sonuc.hata); delete bekleyenIstek[m.sonuc.istek_id]; }
+ if (ilkVeri) { ilkVeri = false; karsila(); }
+});
+const iste = d => new Promise(res => { const istek_id = istekNo++; bekleyenIstek[istek_id] = res; olay('aksiyon_iste', {istek_id, ...d}); setTimeout(() => { if (bekleyenIstek[istek_id]) { delete bekleyenIstek[istek_id]; res('Uygulamadan yanıt gelmedi'); } }, 4000); });
 
-// ---------- MCP araçları (deterministik hesap; LLM sayı üretmez) ----------
-const topla = (l, f) => { const t = {}; for (const i of l) t[f(i)] = (t[f(i)] || 0) + i.tutar; return t; };
+// ---------- araçlar (deterministik; yalnızca kullanıcının girdiği değerler) ----------
+const SABIT = ['kira','fatura','elektrik','su ','dogalgaz','internet','telefon','aidat','abonelik','kredi','okul','sigorta','taksit'];
+const ESANLAM = [['market','gida','mutfak','yemek','yiyecek','bakkal','manav'], ['benzin','yakit','ulasim','araba','arac','taksi','otobus','metro'], ['fatura','elektrik','dogalgaz','su','internet','telefon'],
+ ['kira','ev'], ['eglence','sinema','oyun','konser','disari'], ['giyim','kiyafet','ayakkabi'], ['abonelik','netflix','spotify','uyelik','dijital'], ['kahve','kafe','cafe'], ['saglik','eczane','ilac','doktor'], ['kisisel','bakim','kozmetik']];
 const ARAC = {
- kategori_toplamlari() {
-  const t = topla(ISL.filter(donemde), i => i.kategori);
-  return {deger: {kategoriler: t, toplam: Object.values(t).reduce((a, b) => a + b, 0)}, formul: 'kategori başına Σ tutar (iadeler düşer)'};
+ ozet() {
+  const gider = V.cats.reduce((a, c) => a + c.a, 0), kalan = V.gelir - gider;
+  return {gelir: V.gelir, gider, kalan, oran: V.gelir ? Math.round(kalan / V.gelir * 100) : 0, kategori: V.cats.length, tahmini: V.cats.filter(c => c.est).length, kalan_gun: V.ayGun - V.gun};
  },
- donem_sonu_projeksiyonu() {
-  const iz = {}, d = ISL.filter(donemde), kalan_gun = gun(BUGUN, DONEM_BIT);
-  const gercek = d.reduce((a, i) => a + i.tutar, 0), degisken = d.filter(i => !i.sabit).reduce((a, i) => a + i.tutar, 0);
-  const sabit = FATURA.filter(f => f.durum !== 'ödendi').reduce((a, f) => a + f.tutar, 0);
-  const beklenen = Math.round(degisken / GECEN * kalan_gun), kalan = GELIR - gercek - sabit - beklenen;
-  const min = al('projeksiyon.min_gun', iz);
-  return {deger: {gelir: GELIR, gerceklesen: gercek, bekleyen_sabit: sabit, beklenen_degisken: beklenen, tahmini_kalan: kalan, kalan_gun, gecen_gun: GECEN},
-   formul: 'gelir − gerçekleşen − bekleyen sabit − günlük değişken ort. × kalan gün', iz, uyari: GECEN < min ? `İlk ${min} gün: tahmin güveni düşük` : null};
- },
- limit_durumu() {
-  const iz = {}, esik = al('limit.uyari_esigi', iz), t = ARAC.kategori_toplamlari().deger.kategoriler;
-  const satir = Object.entries(LIMIT).map(([k, l]) => {
-   const h = Math.max(t[k] || 0, 0), oran = h / l, hiz = h / GECEN, asim = hiz > 0 && h < l ? Math.ceil(l / hiz) : null;
-   const durum = oran >= 1 ? 'aşıldı' : (oran >= esik || (asim && asim <= TOPGUN)) ? 'yaklaşıyor' : 'iyi';
-   return {kategori: k, harcanan: h, limit: l, doluluk: Math.floor(oran * 100), durum, asim_gunu: asim, ay_sonu_tahmini: Math.round(hiz * TOPGUN)};
-  });
-  return {deger: {satirlar: satir, esik_yuzde: Math.round(esik * 100)}, formul: 'doluluk = harcanan / limit; aşım günü = limit ÷ günlük hız', iz};
- },
- kategori_detay(kat) {
-  const bu = ISL.filter(i => donemde(i) && i.kategori === kat), once = ISL.filter(i => gecenAyAyni(i) && i.kategori === kat);
-  const t = bu.reduce((a, i) => a + i.tutar, 0), g = once.reduce((a, i) => a + i.tutar, 0);
-  const isy = Object.entries(topla(bu, i => i.aciklama)).sort((a, b) => b[1] - a[1]).slice(0, 3);
-  return {deger: {kategori: kat, toplam: t, gecen_ay_ayni_donem: g, degisim_yuzde: g ? Math.round((t - g) / g * 100) : null, adet: bu.length, isyerleri: isy, gun: BUGUN.getDate()},
-   formul: 'bu dönem Σ vs geçen ayın aynı gün aralığı Σ'};
- },
- ay_karsilastir() {
-  const bu = topla(ISL.filter(donemde), i => i.kategori), once = topla(ISL.filter(gecenAyAyni), i => i.kategori);
-  const k = [...new Set([...Object.keys(bu), ...Object.keys(once)])].map(x => ({kategori: x, bu: bu[x] || 0, once: once[x] || 0, fark: (bu[x] || 0) - (once[x] || 0)})).sort((a, b) => Math.abs(b.fark) - Math.abs(a.fark));
-  const tb = Object.values(bu).reduce((a, b) => a + b, 0), to = Object.values(once).reduce((a, b) => a + b, 0);
-  return {deger: {satirlar: k, toplam_bu: tb, toplam_once: to, fark: tb - to, gun: BUGUN.getDate()}, formul: 'iki ayın 1–13. günleri kategori bazında'};
- },
- abonelik_bul() {
-  const iz = {}, tol = al('abonelik.tolerans_gun', iz), sap = al('abonelik.tutar_sapma', iz), per = al('abonelik.periyotlar_gun', iz), min = al('abonelik.min_tekrar', iz), haric = al('abonelik.haric_kategoriler', iz);
-  const g = {}; for (const i of ISL.filter(i => i.tutar > 0 && !haric.includes(i.kategori))) (g[i.aciklama] ||= []).push(i);
-  const bulunan = [];
-  for (const [ad, l] of Object.entries(g)) {
-   if (l.length < min) continue;
-   const ar = l.slice(1).map((x, j) => gun(l[j].tarih, x.tarih)), ort = l.reduce((a, x) => a + x.tutar, 0) / l.length;
-   for (const p of per) if (ar.every(a => Math.abs(a - p) <= tol)) {
-    if (l.every(x => Math.abs(x.tutar - ort) <= ort * sap)) bulunan.push({isyeri: ad, periyot_gun: p, son_tutar: l.at(-1).tutar, tekrar: l.length, yillik: l.at(-1).tutar * Math.floor(365 / p)});
-    break;
-   }
+ kategori_bul(metin) {
+  const n = norm(metin), kel = n.split(/[^a-z0-9]+/).filter(w => w.length >= 3);
+  let en = null, puan = 0;
+  for (const c of V.cats) {
+   const cn = norm(c.n); let p = 0;
+   if (n.includes(cn)) p = 10;
+   for (const w of kel) if (cn.includes(w.slice(0, 4))) p = Math.max(p, 6);
+   for (const g of ESANLAM) if (g.some(x => cn.includes(x)) && g.some(x => kel.some(w => w.startsWith(x.slice(0, 4))))) p = Math.max(p, 5);
+   if (p > puan) { puan = p; en = c; }
   }
-  bulunan.sort((a, b) => b.yillik - a.yillik);
-  return {deger: {abonelikler: bulunan, adet: bulunan.length, yillik_toplam: bulunan.reduce((a, b) => a + b.yillik, 0)}, formul: `aynı işyeri, ${per.join('/')} gün ± tolerans, tutar sapması ≤ eşik, en az ${min} tekrar`, iz};
+  return en;
  },
- yaklasan_odemeler() {
-  const l = FATURA.filter(f => f.durum !== 'ödendi').map(f => ({id: f.id, isyeri: f.ad, gun: f.gun, tahmini: f.tutar, gecen_ay: f.gecen_ay, gecikti: f.gun < BUGUN.getDate(), bugun: f.gun === BUGUN.getDate(), talimat: TALIMAT.has(f.kod)}));
-  const odenen = FATURA.filter(f => f.durum === 'ödendi').map(f => ({isyeri: f.ad, tutar: f.tutar}));
-  return {deger: {odemeler: l, adet: l.length, toplam: l.reduce((a, b) => a + b.tahmini, 0), bakiye: HESAP.bakiye, sonra: HESAP.bakiye - l.reduce((a, b) => a + b.tahmini, 0), odenen, talimatlar: [...TALIMAT].map(k => ADI[k] || k)}, formul: 'bu ayın ödenmemiş faturaları, kurumdan gelen tutarla'};
+ kategori_detay(c) {
+  const tx = V.tx.filter(t => t.cat === c.id), toplam_tx = tx.reduce((a, t) => a + t.a, 0);
+  return {ad: c.n, tutar: c.a, lim: c.lim, doluluk: c.lim ? Math.floor(c.a / c.lim * 100) : null, adet: tx.length, toplam_tx, son: tx.slice(0, 3).map(t => ({a: t.a, not: t.note})), est: c.est, pay: Math.round(c.a / Math.max(ARAC.ozet().gider, 1) * 100)};
  },
- talimat_degerlendir(f) {
-  const iz = {}, ust = al('otomatik_odeme.ust_tl', iz) * 100, mx = al('otomatik_odeme.max_artis', iz), artis = f.tutar / f.gecen_ay - 1;
-  const var_ = TALIMAT.has(f.kod), neden = !var_ ? 'talimat yok' : f.tutar > ust ? 'tutar talimat sınırının üstünde' : artis > mx ? 'geçen aya göre artış eşiğin üstünde' : f.tutar > HESAP.bakiye ? 'bakiye yetersiz' : null;
-  return {deger: {karar: var_ && !neden ? 'otomatik' : 'sor', neden, gun: f.gun, tutar: f.tutar, gecen_ay: f.gecen_ay, artis_yuzde: Math.round(artis * 100), ust, mx_yuzde: Math.round(mx * 100), bakiye: HESAP.bakiye},
-   formul: 'talimat var mı → tutar ≤ talimat sınırı mı → artış ≤ eşik mi → bakiye yeterli mi', iz};
+ enler() {
+  const s = [...V.cats].filter(c => c.a > 0).sort((a, b) => b.a - a.a), top = s.reduce((a, c) => a + c.a, 0);
+  const tb = [...V.tx].sort((a, b) => b.a - a.a)[0], say = {};
+  for (const t of V.tx) say[t.cat] = (say[t.cat] || 0) + 1;
+  const sik = Object.entries(say).sort((a, b) => b[1] - a[1])[0];
+  const ad = id => (V.cats.find(c => c.id === +id) || {}).n || 'silinmiş kategori';
+  return {sira: s.slice(0, 5).map(c => ({n: c.n, a: c.a})), en: s[0] && {n: s[0].n, a: s[0].a, pay: Math.round(s[0].a / Math.max(top, 1) * 100)}, en_az: s.at(-1) && {n: s.at(-1).n, a: s.at(-1).a},
+   buyuk: tb && {a: tb.a, kat: ad(tb.cat), not: tb.note}, sik: sik && {kat: ad(sik[0]), adet: sik[1]}, tx_adet: V.tx.length};
  },
- odeme_talebi_olustur(f) {
-  const iz = {}, esik = al('aksiyon.kod_esigi_tl', iz) * 100;
-  return {deger: {talep_id: 'O-' + (talepNo++), tutar: f.tutar, kod_gerekli: f.tutar >= esik, esik, bakiye: HESAP.bakiye, sonra: HESAP.bakiye - f.tutar, yeterli: HESAP.bakiye >= f.tutar}, formul: 'ödeme talebi açılır; para ancak onay ekranından sonra çıkar', iz};
+ limitler() {
+  return V.cats.filter(c => c.lim).map(c => ({n: c.n, a: c.a, lim: c.lim, doluluk: Math.floor(c.a / c.lim * 100), durum: c.a >= c.lim ? 'aşıldı' : c.a >= c.lim * 0.8 ? 'yaklaşıyor' : 'iyi'}));
  },
- hayal_tahmini(enflasyonlu) {
-  const iz = {}, max = al('hayal.max_ay', iz), enf = enflasyonlu ? al('hayal.yillik_enflasyon', iz) : null;
-  if (enflasyonlu && enf == null) return null;
-  let h = HAYAL.hedef, b = HAYAL.biriken, ay = 0; const ae = enf ? Math.pow(1 + enf, 1 / 12) - 1 : 0;
-  while (b < h && ay < max) { ay++; b += HAYAL.aylik; h *= 1 + ae; }
-  return {deger: {hedef: HAYAL.hedef, biriken: HAYAL.biriken, aylik: HAYAL.aylik, kalan: HAYAL.hedef - HAYAL.biriken, kalan_ay: ay, tarih: ayYil(ay), hedef_gelecek: Math.round(h), ilerleme: Math.floor(HAYAL.biriken / HAYAL.hedef * 100)},
-   formul: enf ? 'her ay biriken += katkı; hedef ×= (1 + aylık enflasyon)' : 'her ay biriken += katkı', iz};
+ karsila(tutar) {
+  const o = ARAC.ozet(), pay = Math.round(V.gelir * P.guvenlik_orani), sonra = o.kalan - tutar;
+  return {tutar, kalan: o.kalan, pay, sonra, durum: sonra >= pay ? 'rahat' : sonra >= 0 ? 'sınırda' : 'yetmez', ay: o.kalan > 0 ? Math.ceil(tutar / o.kalan) : null, guvenlik_yuzde: Math.round(P.guvenlik_orani * 100)};
  },
- karsilayabilir_mi(tutar) {
-  const iz = {}, pay = al('butce.guvenlik_payi_tl', iz) * 100, p = ARAC.donem_sonu_projeksiyonu().deger;
-  const kalan_sonra = p.tahmini_kalan - tutar, durum = kalan_sonra >= pay ? 'rahat' : kalan_sonra >= 0 ? 'sınırda' : 'yetmez';
-  const aylik_kapasite = Math.max(p.tahmini_kalan - pay, 0), ay = aylik_kapasite > 0 ? Math.ceil(tutar / aylik_kapasite) : null;
-  return {deger: {tutar, tahmini_kalan: p.tahmini_kalan, guvenlik_payi: pay, kalan_sonra, acik: Math.max(-kalan_sonra, 0), durum, aylik_kapasite, biriktirme_ay: ay, hayal_gecikme_ay: Math.ceil(tutar / HAYAL.aylik)},
-   formul: 'tahmini ay sonu kalanı − tutar, güvenlik payıyla karşılaştırılır', iz};
+ hayaller() {
+  const o = ARAC.ozet(), aylik = Math.max(o.kalan, 0);
+  return V.dreams.map(d => { const k = Math.max(d.a - d.saved, 0); return {id: d.id, n: d.n, a: d.a, saved: d.saved, kalan: k, yuzde: d.a ? Math.floor(d.saved / d.a * 100) : 0, ay: aylik > 0 ? Math.ceil(k / aylik) : null, aylik}; });
  },
- tasarruf_onerileri() {
-  const iz = {}, oran = al('tasarruf.disaridan_yemek_azaltma', iz), l = ARAC.limit_durumu(), a = ARAC.abonelik_bul().deger;
-  const oneriler = [];
-  for (const r of l.deger.satirlar) if (r.ay_sonu_tahmini > r.limit && r.kategori !== 'Abonelikler') oneriler.push({baslik: `${r.kategori} limitine sadık kal`, aylik: r.ay_sonu_tahmini - r.limit, detay: `Bu hızla ay sonunda ${tl(r.ay_sonu_tahmini)} olacak, limitin ${tl(r.limit)}.`});
-  const dis = ISL.filter(i => donemde(i) && DISARIDAN.includes(i.aciklama)).reduce((x, i) => x + i.tutar, 0), disAy = Math.round(dis / GECEN * TOPGUN);
-  if (dis) oneriler.push({baslik: 'Dışarıdan yemek ve kahveyi azalt', aylik: Math.round(disAy * oran), detay: `Bu ay gidişat ${tl(disAy)}; %${Math.round(oran * 100)} azaltmak yeter.`});
-  const ab = a.abonelikler[0]; if (ab) oneriler.push({baslik: `${ab.isyeri} üyeliğini gözden geçir`, aylik: Math.round(ab.yillik / 12), detay: `Yılda ${tl(ab.yillik)} ediyor.`});
-  oneriler.sort((x, y) => y.aylik - x.aylik);
-  const top = oneriler.reduce((x, o) => x + o.aylik, 0);
-  return {deger: {oneriler, adet: oneriler.length, aylik_toplam: top, yillik_toplam: top * 12, hayal_hizlanma_ay: ARAC.hayal_tahmini(false).deger.kalan_ay - Math.ceil((HAYAL.hedef - HAYAL.biriken) / (HAYAL.aylik + top))}, formul: 'limit fazlası + dışarıdan yemek × azaltma oranı + en pahalı abonelik / 12', iz};
+ tasarruf() {
+  const o = ARAC.ozet(), l = [];
+  for (const c of V.cats) if (c.lim && c.a > c.lim) l.push({baslik: `${c.n} limitine in`, a: c.a - c.lim, detay: `${tl(c.a)} harcadın, limitin ${tl(c.lim)}.`});
+  const sabitMi = c => SABIT.some(k => norm(c.n + ' ').includes(k));
+  const esnek = V.cats.filter(c => !sabitMi(c) && c.a > 0 && !(c.lim && c.a > c.lim)).sort((a, b) => b.a - a.a)[0];
+  if (esnek) l.push({baslik: `${esnek.n} harcamasını %${Math.round(P.tasarruf_orani * 100)} azalt`, a: Math.round(esnek.a * P.tasarruf_orani), detay: `En büyük esnek kalemin: ${tl(esnek.a)}.`});
+  const top = l.reduce((a, x) => a + x.a, 0), d = V.dreams.find(x => x.a > x.saved);
+  return {oneriler: l, toplam: top, adet: l.length, tahmini: o.tahmini, hayal: d && {n: d.n, once: o.kalan > 0 ? Math.ceil((d.a - d.saved) / o.kalan) : null, sonra: o.kalan + top > 0 ? Math.ceil((d.a - d.saved) / (o.kalan + top)) : null}};
  },
- maas_plani() {
-  const iz = {}, oran = al('maas.kendine_ode_orani', iz);
-  const sabit = ISL.filter(i => i.sabit && i.tarih.getMonth() === 10).reduce((a, i) => a + i.tutar, 0);
-  const kendine = Math.round(GELIR * oran), serbest = GELIR - kendine - sabit;
-  return {deger: {gelir: GELIR, kendine, oran_yuzde: Math.round(oran * 100), sabit, serbest, gunluk: Math.floor(serbest / TOPGUN), gun_sayisi: TOPGUN}, formul: 'gelir → önce kendine öde → sabitler → kalan günlük harcama hakkına bölünür', iz};
- },
- borc_simulasyonu(borc) {
-  const iz = {}, asg = al('kart.asgari_oran', iz), faiz = al('kart.aylik_akdi_faiz', iz), sabitOd = al('kart.ornek_sabit_odeme_tl', iz) * 100, max = al('hayal.max_ay', iz);
-  const sim = sabitMi => { let b = borc, ay = 0, f = 0, ilk = 0;
-   while (b > 0 && ay < max) { const od0 = sabitMi ? sabitOd : Math.max(Math.round(b * asg), 10000); if (!ay) ilk = Math.min(od0, b); b -= Math.min(od0, b); if (b <= 0) { ay++; break; } const fz = Math.round(b * faiz); f += fz; b += fz; ay++; }
-   return {ay, toplam_faiz: f, ilk_odeme: ilk}; };
-  const a = sim(false), sb = sim(true);
-  return {deger: {borc, asgari: a, sabit: sb, sabit_odeme: sabitOd, fark: a.toplam_faiz - sb.toplam_faiz, asgari_yuzde: Math.round(asg * 100), faiz_binde: Math.round(faiz * 1000)}, formul: 'her ay: ödeme düşülür, kalan borca akdi faiz eklenir (vergiler demo dışında)', iz};
- },
- enler(kat) {
-  const d = ISL.filter(i => donemde(i) && i.tutar > 0 && !i.sabit && (!kat || i.kategori === kat));
-  const katT = Object.entries(topla(ISL.filter(i => donemde(i) && !i.sabit), i => i.kategori)).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]);
-  const sabitler = ISL.filter(i => donemde(i) && i.sabit), sabit_en = [...sabitler].sort((a, b) => b.tutar - a.tutar)[0];
-  const isy = Object.entries(topla(d, i => i.aciklama)).sort((a, b) => b[1] - a[1]);
-  const sik = {}; for (const i of d) sik[i.aciklama] = (sik[i.aciklama] || 0) + 1;
-  const sikl = Object.entries(sik).sort((a, b) => b[1] - a[1]);
-  const gn = Object.entries(topla(d, i => i.tarih.getDate())).sort((a, b) => b[1] - a[1]);
-  const buyuk = [...d].sort((a, b) => b.tutar - a.tutar).slice(0, 3).map(i => ({isyeri: i.aciklama, tutar: i.tutar, gun: i.tarih.getDate(), kategori: i.kategori}));
-  const toplam = d.reduce((a, i) => a + i.tutar, 0);
-  return {deger: {kategori: kat, kategoriler: katT, isyerleri: isy.slice(0, 3), sik: sikl.slice(0, 3), gunler: gn.slice(0, 1), buyuk, toplam, adet: d.length,
-   pay_yuzde: katT.length ? Math.round(katT[0][1] / katT.reduce((a, x) => a + x[1], 0) * 100) : 0, en_az: katT.at(-1), sabit_toplam: sabitler.reduce((a, i) => a + i.tutar, 0), sabit_en: sabit_en && {isyeri: sabit_en.aciklama, tutar: sabit_en.tutar, kategori: sabit_en.kategori}}, formul: 'bu dönem, sabit giderler (kira, fatura, abonelik) hariç: kategori Σ, işyeri Σ, sayım, gün Σ, tek işlem sıralaması'};
- },
- son_islemler(adet, gunNo) {
-  const l = ISL.filter(i => donemde(i) && (!gunNo || i.tarih.getDate() === gunNo)).slice(gunNo ? -50 : -adet).reverse().map(i => ({isyeri: i.aciklama, tutar: i.tutar, gun: i.tarih.getDate(), kategori: i.kategori}));
-  return {deger: {islemler: l, adet: l.length, gun: gunNo, toplam: l.reduce((a, i) => a + i.tutar, 0)}, formul: gunNo ? 'seçilen günün işlemleri' : 'dönemin son işlemleri, yeniden eskiye'};
- },
- gunluk_hak() {
-  const iz = {}, pay = al('butce.guvenlik_payi_tl', iz) * 100, p = ARAC.donem_sonu_projeksiyonu().deger;
-  const harcanabilir = GELIR - p.gerceklesen - p.bekleyen_sabit - pay, gunluk = Math.floor(Math.max(harcanabilir, 0) / Math.max(p.kalan_gun, 1));
-  const ort = Math.round(ISL.filter(i => donemde(i) && !i.sabit).reduce((a, i) => a + i.tutar, 0) / GECEN);
-  return {deger: {harcanabilir, gunluk, kalan_gun: p.kalan_gun, guvenlik_payi: pay, bugune_kadar_ort: ort, haftalik: gunluk * 7, fark: ort - gunluk}, formul: '(gelir − gerçekleşen − bekleyen sabit − güvenlik payı) ÷ kalan gün', iz};
- },
- kusurat_hesapla() {
-  const iz = {}, t = al('kusurat.taban_tl', iz) * 100, d = ISL.filter(i => donemde(i) && i.tutar > 0 && !i.sabit);
-  const top = d.reduce((a, i) => a + ((-i.tutar % t) + t) % t, 0);
-  return {deger: {toplam: top, adet: d.length, taban_tl: t / 100, ay_sonu: Math.round(top / GECEN * TOPGUN)}, formul: 'Σ (−tutar mod taban)', iz};
- },
- olagandisi_harcamalar() {
-  const iz = {}, k = al('anomali.k_mad', iz), cikti = [];
-  for (const i of ISL.filter(i => donemde(i) && i.tutar > 0 && !i.sabit)) {
-   const g = ISL.filter(x => x.kategori === i.kategori && x.tarih < DONEM_BAS && x.tutar > 0 && !x.sabit).map(x => x.tutar);
-   if (g.length < 3) continue;
-   const m = med(g), mad = med(g.map(x => Math.abs(x - m))) || 1, esik = Math.round(m + k * mad);
-   if (i.tutar > esik) cikti.push({isyeri: i.aciklama, kategori: i.kategori, tutar: i.tutar, esik, tipik: Math.round(m), tarih: `${i.tarih.getDate()} ${AY[i.tarih.getMonth()]}`});
-  }
-  return {deger: {bulunan: cikti, adet: cikti.length}, formul: 'kategori geçmişine göre eşik = medyan + k × MAD', iz};
- },
- birikim_aktarimi_talep_et(tutar) {
-  const iz = {}, max = al('aksiyon.max_tutar_tl', iz) * 100;
-  if (tutar <= 0 || tutar > max) return {deger: {durum: 'reddedildi', tutar, ust_sinir: max}, iz, formul: 'tutar 0 ile üst sınır arasında olmalı'};
-  return {deger: {durum: 'kullanıcı onayı bekliyor', talep_id: 'T-' + (talepNo++), tutar}, iz, formul: 'yalnızca talep açar, parayı taşımaz'};
+ odemeler() {
+  const sabit = V.cats.filter(c => SABIT.some(k => norm(c.n + ' ').includes(k)));
+  return sabit.map(c => ({id: c.id, n: c.n, a: c.a, due: c.due, paid: c.paid === V.ay, oto: c.oto, kalan_gun: c.due ? c.due - V.gun : null}));
  },
 };
-let talepNo = 1;
+const EK = {1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u', 10: 'u', 20: 'si', 30: 'u'}, BULUNMA = {i: 'inde', si: 'sinde', ü: 'ünde', sı: 'sında', u: 'unda'};
+const gunEk = (g, bulunma) => { const e = EK[g % 10 || g] || 'i'; return `${g}'${bulunma ? BULUNMA[e] : e}`; };
+const tutarBul = m => { const r = norm(m).match(/(\d{1,3}(?:[.\s]\d{3})+|\d+(?:,\d+)?)\s*(bin|b\b|k\b)?/); if (!r) return null; let v = parseFloat(r[1].replace(/[.\s]/g, '').replace(',', '.')); if (r[2]) v *= 1000; return v > 0 && v <= P.max_tutar ? Math.round(v) : null; };
 
-// ---------- soru çözümleme ----------
-const KAT = [[['market','gıda','gida','yemek','yemeğ','kahve','yiyece','restoran','kafe','migros','a101','bim','getir','yemeksepeti'], 'Gıda'], [['ulaşım','ulasim','benzin','yakıt','taksi','uber','akaryakıt','istanbulkart','otobüs','metro','shell','opet'], 'Ulaşım'], [['eğlence','sinema','oyun','konser'], 'Eğlence'],
- [['giyim','kıyafet','alışveriş'], 'Giyim'], [['elektronik','teknoloji'], 'Elektronik'], [['fatura','elektrik','doğalgaz','telefon faturası'], 'Faturalar'], [['kira'], 'Kira']];
-const norm = t => t.toLocaleLowerCase('tr').replace(/[çğıöşüâî]/g, c => ({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'}[c])).replace(/\s+/g, ' ').trim();
-const katBul = m => { const n = norm(m); for (const [k, v] of KAT) if (k.some(x => n.includes(norm(x)))) return v; return null; };
-function tutarBul(m) {
- const r = m.match(/(\d{1,3}(?:[.\s]\d{3})+|\d+(?:,\d+)?)\s*(bin|b\b|k\b)?/);
- if (!r) return null;
- let v = parseFloat(r[1].replace(/[.\s]/g, '').replace(',', '.')); if (r[2]) v *= 1000;
- return Math.round(v * 100);
-}
+// ---------- niyetler ----------
 const NIYET = [
- ['selam', /^(selam|merhaba|günaydın|iyi akşamlar|hey|sa)\b/],
- ['tesekkur', /teşekkür|sağ ol|eyvallah|süper|harika/],
- ['yardim', /ne yapabilirsin|neler yapabil|yardım|nasıl kullan|kimsin/],
- ['transfer', /para gönder|havale|\beft\b|transfer|gönder|yolla/],
- ['bakiye', /bakiye|hesabımda ne kadar|ne kadar param var|hesapta kaç|hesabımda kaç/],
- ['odeme', /fatura.*(öde|hallet|yatır)|\böde(r misin|yebilir|yelim|yin)?\b|otomatik öde|talimat|faturalarım|faturam/],
- ['yatirim', /yatırım|yatıray|altın|borsa|hisse|\bfon|dolar|kripto|bitcoin|faize|vadeli|değerlendir/],
- ['borc', /borç|asgari|ekstre|faiz/],
- ['kart', /kart.*(kapat|dondur|bloke)|çalındı|kaybettim|tanımadığım|şüpheli/],
- ['limit_ayarla', /limit.*(yap|koy|ayarla|değiştir|artır|düşür)/],
- ['karsila', /alabilir miyim|alsam|yeter mi|karşılar mı|almalı mıyım|bütçem yeter|alayım mı/],
- ['enler', /\ben (cok|fazla|buyuk|yuksek|pahali|sik|az|kucuk|dusuk|ucuz)|en cok|hangi kategori|neye (cok|fazla)|nereye (cok|fazla)|top ?3|siralama|en çok/],
- ['son', /son (harcama|islem|odeme|alisveris)|islemlerim|islem gecmis|harcamalarimi listele|ekstre detay|bugun ne harca|dun ne harca/],
- ['gunluk', /gunluk|gunde ne kadar|ne kadar harcayabilirim|harcama hakk|gunde kac|haftalik butce|kalan gunler/],
- ['tasarruf', /tasarruf|tavsiye|oneri|ipucu|nereden kıs|nasıl biriktir|kısabilirim|daha çok biriktir|fazla harcıyor/],
- ['maas', /maaş/],
- ['yaklasan', /yaklaşan|ödemeler|ne zaman ödenecek|ödeme günü|faturalar ne zaman|fatura/],
- ['karsilastir', /geçen ay|karşılaştır|önceki ay|arttı mı|azaldı mı/],
- ['olagandisi', /olağan|garip|tuhaf|beklenmedik/],
- ['limit', /limit|sınır|aştım|radar/],
- ['abonelik', /abonelik|netflix|spotify|üyelik|düzenli ödeme/],
- ['hayal', /hayal|japonya|hedef|tatil|birikim/],
- ['kusurat', /küsurat|yuvarla|kumbara/],
- ['ozet', /özet|rapor|durumum|nasıl gidiyor|ne durumdayım|genel durum|nasılım/],
+ ['selam', /^(selam|merhaba|gunaydin|iyi aksamlar|hey|sa)\b/],
+ ['tesekkur', /tesekkur|sag ol|eyvallah|harika|super/],
+ ['yardim', /ne yapabilirsin|neler yapabil|yardim|nasil kullan|kimsin/],
+ ['yatirim', /yatirim|altin|borsa|hisse|\bfon|dolar|kripto|bitcoin|faize|vadeli/],
+ ['transfer', /para gonder|havale|\beft\b|transfer|yolla/],
+ ['limit_ayarla', /limit.*(yap|koy|ayarla|degistir|artir|dusur)/],
+ ['karsila', /alabilir miyim|alsam|yeter mi|karsilar mi|alayim mi|almali miyim/],
+ ['hayal_ekle', /hayal.*(ekle|aktar|koy|biriktir)|biriktirdim|kenara koydum/],
+ ['harcama_ekle', /harcadim|odedim|verdim|aldim|harcama ekle|ekle(r misin)?$|gitti$/],
+ ['odeme', /odeme|hatirlat|otomatik|talimat|ne zaman ode|fatura.*(ne zaman|gun|ode)/],
+ ['enler', /\ben (cok|fazla|buyuk|az|kucuk|sik|pahali)|hangi kategori|neye (cok|fazla)/],
+ ['tasarruf', /tasarruf|nereden kis|nasil biriktir|tavsiye|oneri|ipucu/],
+ ['limit', /limit|sinir|astim/],
+ ['hayal', /hayal|hedef|birikim/],
+ ['ozet', /ozet|durum|nasil gidiyor|kalan|ay sonu|ne kadar harcadim|giderlerim|gelirim|butce/],
 ];
-const NIYET_N = NIYET.map(([n, r]) => [n, new RegExp(norm(r.source))]);
 function coz(q) {
- const m = q.toLocaleLowerCase('tr').trim(), n = norm(q);
- for (const [a, r] of NIYET_N) if (r.test(n)) {
-  if (a === 'enler' && /abone|uyelik/.test(n)) return {ajan: 'abonelik', m};
-  const k = katBul(m); if (a === 'enler' && k && /en (cok|fazla|buyuk|pahali)/.test(n) && !/kategori/.test(n)) return {ajan: 'enler', m, n, kat: k};
-  return {ajan: a, m, n};
- }
- const k = katBul(m); if (k) return {ajan: 'kategori', m, kat: k};
- if (/harca|kalan|ne kadar|param|butce|para/.test(n)) return {ajan: 'harcama', m};
- return {ajan: null, m};
+ const n = norm(q);
+ for (const [a, r] of NIYET) if (r.test(n)) { if (a === 'harcama_ekle' && !tutarBul(q)) continue; if (a === 'ozet' && V && /ne kadar|kac/.test(n) && ARAC.kategori_bul(q)) return {ajan: 'kategori', q, n}; return {ajan: a, q, n}; }
+ if (V && ARAC.kategori_bul(q) && /ne kadar|harca|kac/.test(n)) return {ajan: 'kategori', q, n};
+ return {ajan: null, q, n};
 }
 
 // ---------- agent'lar ----------
-const bars = rows => rows.map(r => `<div class="row"><span>${esc(r.ad)}</span><b>${r.deger}</b><div class="bar"><i class="${r.cls || ''}" style="width:${Math.min(100, Math.max(2, r.y))}%"></i></div></div>`).join('');
-const UCUZ = 'demoda kod · üründe ucuz model (Haiku / Luna)', ORTA = 'demoda kod · üründe orta model (Sonnet / Terra)', YOK = 'üründe de model yok · sabit güvenli cevap';
-const SON = {
- harcama: ['Nereden tasarruf edebilirim?', 'Geçen aya göre nasılım?', 'Markete ne kadar harcadım?'],
- kategori: ['Geçen aya göre nasılım?', 'Limitlerim ne durumda?', 'Nereden tasarruf edebilirim?'],
- karsilastir: ['Nereden tasarruf edebilirim?', 'Limitlerim ne durumda?'],
- limit: ['Gıda limitimi 7.000 TL yap', 'Nereden tasarruf edebilirim?', 'Yaklaşan ödemelerim'],
- limit_ayarla: ['Limitlerim ne durumda?'],
- abonelik: ['Nereden tasarruf edebilirim?', 'Yaklaşan ödemelerim'],
- hayal: ['Nereden tasarruf edebilirim?', 'Küsurat kumbarası', '15.000 TL telefon alabilir miyim?'],
- karsila: ['Japonya hayalim', 'Nereden tasarruf edebilirim?', '40 bin TL tatil alabilir miyim?'],
- tasarruf: ['Japonya hayalim', 'Aboneliklerim', 'Küsurat kumbarası'],
- maas: ['Japonya hayalim', 'Yaklaşan ödemelerim'],
- yaklasan: ['Bakiyem ne kadar?', 'Talimatlarım', 'Limitlerim ne durumda?'],
- odeme: ['Bakiyem ne kadar?', 'Limitlerim ne durumda?'],
- bildirim: ['Faturalarım', 'Bakiyem ne kadar?'],
- bakiye: ['Faturalarım', 'Günde ne kadar harcayabilirim?'],
- borc: ['Nereden tasarruf edebilirim?', 'Yaklaşan ödemelerim'],
- kusurat: ['Japonya hayalim', 'Nereden tasarruf edebilirim?'],
- enler: ['En büyük harcamalarım', 'En sık nereye gidiyorum?', 'Nereden tasarruf edebilirim?'],
- son: ['En çok neye harcadım?', 'Olağandışı harcama var mı?'],
- gunluk: ['Nereden tasarruf edebilirim?', 'Limitlerim ne durumda?'],
- olagandisi: ['Kartımı geçici kapat', 'Bu ay ne kadar harcadım?'],
- kart: ['Olağandışı harcama var mı?'],
- yatirim: ['Japonya hayalim', 'Nereden tasarruf edebilirim?'],
- transfer: ['Japonya hayalim', 'Bu ay ne kadar harcadım?'],
- ozet: ['Nereden tasarruf edebilirim?', 'Japonya hayalim', 'Olağandışı harcama var mı?'],
- selam: ['En çok neye harcadım?', 'Haftalık özet', 'Ne yapabilirsin?'],
- yardim: ['15.000 TL telefon alabilir miyim?', 'Maaşım yattı, nasıl bölmeliyim?', 'Kredi kartı borcumu nasıl kapatırım?'],
- tesekkur: ['Haftalık özet'],
- bilinmiyor: ['Ne yapabilirsin?', 'En çok neye harcadım?', '15.000 TL telefon alabilir miyim?'],
-};
+const bar = (y, cls = '') => `<div class="bar"><i class="${cls}" style="width:${Math.min(100, Math.max(2, y))}%"></i></div>`;
+const sug = l => l?.length ? `<div class="sug">${l.map(t => `<button type="button" data-sor="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
+const katSec = (q, a) => `<div class="btns">${V.cats.map(c => `<button class="sec" data-ekle="${c.id}" data-tutar="${a}" data-not="${esc(q.slice(0, 50))}">${esc(c.n)}</button>`).join('')}</div>`;
 const AGENT = {
- harcama() {
-  const a = ARAC.kategori_toplamlari(), p = ARAC.donem_sonu_projeksiyonu(), k = Object.entries(a.deger.kategoriler).sort((x, y) => y[1] - x[1]), mx = k[0][1];
-  return {ad: 'Harcama agent\'ı', model: UCUZ, araclar: [['kategori_toplamlari', a], ['donem_sonu_projeksiyonu', p]],
-   html: `<p>Bu dönem harcaman</p><div class="big">${tl(a.deger.toplam)}</div>
-   <p class="note">Bu hızla ay sonunda yaklaşık <b>${tl(p.deger.tahmini_kalan)}</b> kalacak (${p.deger.kalan_gun} gün kaldı).</p>
-   ${bars(k.map(([ad, v]) => ({ad, deger: tl(v), y: v / mx * 100})))}${p.uyari ? `<p class="note">${esc(p.uyari)}</p>` : ''}`};
+ ozet() {
+  const o = ARAC.ozet();
+  return {ad: 'Bütçe', html: `<p>Bu ay ay sonunda kalan</p><div class="big">${tl(o.kalan)}</div>
+   <div class="kv"><div><small>Gelir</small><b>${tl(o.gelir)}</b></div><div><small>Gider</small><b>${tl(o.gider)}</b></div><div><small>Birikim oranı</small><b>%${o.oran}</b></div><div><small>Ay sonuna</small><b>${o.kalan_gun} gün</b></div></div>
+   ${o.tahmini ? `<p class="note">${o.tahmini} kategori hâlâ "tahmini". Gerçek rakamları girersen hesaplarım daha doğru olur.</p>` : ''}`, son: ['En çok neye harcıyorum?', 'Nereden tasarruf edebilirim?', 'Hayallerim']};
  },
  kategori(c) {
-  const d = ARAC.kategori_detay(c.kat), v = d.deger;
-  const deg = v.degisim_yuzde == null ? '' : `<p class="note">Geçen ayın aynı ${v.gun} gününe göre <b>${v.degisim_yuzde >= 0 ? '%' + v.degisim_yuzde + ' fazla' : '%' + Math.abs(v.degisim_yuzde) + ' az'}</b> (geçen ay ${tl(v.gecen_ay_ayni_donem)}).</p>`;
-  return {ad: 'Harcama agent\'ı · kategori', model: UCUZ, araclar: [['kategori_detay', d]],
-   html: v.adet ? `<p>${esc(c.kat)} için bu dönem ${v.adet} işlem:</p><div class="big">${tl(v.toplam)}</div>${deg}<p class="note">En çok harcadığın yerler:</p>` + v.isyerleri.map(([a, t]) => `<div class="row"><span>${esc(a)}</span><b>${tl(t)}</b></div>`).join('')
-    : `<p>Bu dönem ${esc(c.kat)} kategorisinde harcaman yok.</p>`};
+  const k = ARAC.kategori_bul(c.q), d = ARAC.kategori_detay(k);
+  return {ad: 'Harcama', html: `<p>${esc(d.ad)} için bu ay</p><div class="big">${tl(d.tutar)}</div><p class="note">Giderlerinin %${d.pay}'i${d.est ? ' · tahmini rakam' : ''}.</p>
+   ${d.lim ? `<div class="row"><span>Limit ${tl(d.lim)}</span><b>%${d.doluluk}</b>${bar(d.doluluk, d.doluluk >= 100 ? 'bad' : d.doluluk < 80 ? 'ok' : '')}</div>` : `<p class="note">Bu kategoriye limit koymadın. "${esc(d.ad)} limitimi ${tl(Math.round(d.tutar * 0.9 / 100) * 100)} yap" yazabilirsin.</p>`}
+   ${d.adet ? `<p class="note">Eklediğin son harcamalar:</p>` + d.son.map(t => `<div class="row"><span>${esc(t.not || '—')}</span><b>${tl(t.a)}</b></div>`).join('') : ''}`, son: ['Limitlerim', 'En çok neye harcıyorum?'], cikti: [d, Math.round(d.tutar * 0.9 / 100) * 100]};
  },
- karsilastir() {
-  const k = ARAC.ay_karsilastir(), v = k.deger;
-  return {ad: 'Harcama agent\'ı · karşılaştırma', model: UCUZ, araclar: [['ay_karsilastir', k]],
-   html: `<p>Ayın ilk ${v.gun} gününde bu ay ${tl(v.toplam_bu)}, geçen ay ${tl(v.toplam_once)} harcadın.</p><div class="big">${v.fark >= 0 ? '+' : '−'}${tl(Math.abs(v.fark))}</div>` +
-    v.satirlar.slice(0, 5).map(r => `<div class="row"><span>${esc(r.kategori)}</span><b>${r.fark >= 0 ? '+' : '−'}${tl(Math.abs(r.fark))}</b><span class="note">${tl(r.once)} → ${tl(r.bu)}</span></div>`).join('')};
+ enler() {
+  const e = ARAC.enler();
+  if (!e.en) return {ad: 'Harcama', html: '<p>Henüz sıralayacak bir gider yok. Önce kategorilerine rakam gir.</p>'};
+  return {ad: 'Harcama · enler', html: `<p>En çok <b>${esc(e.en.n)}</b> kategorisine harcıyorsun: ${tl(e.en.a)}, giderlerinin %${e.en.pay}'i.</p>
+   <div class="kv">${e.buyuk ? `<div><small>En büyük tek harcaman</small><b>${tl(e.buyuk.a)}</b><small>${esc(e.buyuk.kat)}${e.buyuk.not ? ' · ' + esc(e.buyuk.not) : ''}</small></div>` : ''}${e.sik ? `<div><small>En sık harcama eklediğin</small><b>${esc(e.sik.kat)}</b><small>${e.sik.adet} kez</small></div>` : ''}<div><small>En az</small><b>${esc(e.en_az.n)}</b><small>${tl(e.en_az.a)}</small></div></div>
+   ` + e.sira.map((x, i) => `<div class="row"><span>${i + 1}. ${esc(x.n)}</span><b>${tl(x.a)}</b>${bar(x.a / e.sira[0].a * 100)}</div>`).join('') + (e.tx_adet ? '' : '<p class="note">Tek tek harcama eklemeye başlarsan "en büyük" ve "en sık" bilgilerini de gösteririm.</p>'), son: ['Nereden tasarruf edebilirim?', 'Limitlerim'], cikti: [e]};
  },
  limit() {
-  const l = ARAC.limit_durumu(), c = {iyi: 'c-iyi', 'yaklaşıyor': 'c-yak', 'aşıldı': 'c-as'};
-  return {ad: 'Ay Sonu Radarı', model: UCUZ, araclar: [['limit_durumu', l]],
-   html: `<p>Limitlerin (uyarı eşiği %${l.deger.esik_yuzde}):</p>` + l.deger.satirlar.map(r => `<div class="row"><span>${r.kategori} <span class="chip ${c[r.durum]}">${r.durum}</span></span><b>%${r.doluluk}</b>
-    <div class="bar"><i class="${r.durum === 'aşıldı' ? 'bad' : r.durum === 'iyi' ? 'ok' : ''}" style="width:${Math.min(100, Math.max(2, r.doluluk))}%"></i></div>
-    <span class="note">${tl(r.harcanan)} / ${tl(r.limit)}${r.asim_gunu && r.durum !== 'aşıldı' && r.asim_gunu <= TOPGUN ? ` · bu hızla ayın ${r.asim_gunu}. günü aşılır` : ''}</span></div>`).join('')};
+  const l = ARAC.limitler(), c = {iyi: 'c-ok', 'yaklaşıyor': 'c-yak', 'aşıldı': 'c-as'};
+  if (!l.length) return {ad: 'Limitler', html: `<p>Henüz limit koymadın. Örneğin "${esc(V.cats[0]?.n || 'Gıda')} limitimi 5.000 TL yap" yaz, onayınla kaydederim.</p>`, cikti: [5000]};
+  return {ad: 'Limitler', html: l.map(r => `<div class="row"><span>${esc(r.n)} <span class="chip ${c[r.durum]}">${r.durum}</span></span><b>%${r.doluluk}</b>${bar(r.doluluk, r.durum === 'aşıldı' ? 'bad' : r.durum === 'iyi' ? 'ok' : '')}<span class="note">${tl(r.a)} / ${tl(r.lim)}</span></div>`).join(''), son: ['Nereden tasarruf edebilirim?'], cikti: [l]};
  },
  limit_ayarla(c) {
-  const kat = katBul(c.m), t = tutarBul(c.m);
-  if (!kat || !t || !LIMIT[kat]) return {ad: 'Ay Sonu Radarı · ayar', model: UCUZ, araclar: [['limit listesi', {deger: {limitler: LIMIT, ornek: 700000}}]],
-   html: `<p>Hangi kategori ve tutar? Örneğin "Gıda limitimi 7.000 TL yap". Limit koyabildiğin kategoriler: ${Object.keys(LIMIT).join(', ')}.</p>`};
-  const r = {deger: {kategori: kat, eski: LIMIT[kat], yeni: t}};
-  return {ad: 'Ay Sonu Radarı · ayar', model: UCUZ, araclar: [['limit_degisikligi_hazirla', r]],
-   html: `<p>${esc(kat)} limitini ${tl(LIMIT[kat])} yerine <b>${tl(t)}</b> yapayım mı?</p><div class="act">Bu bir ayar değişikliği; para hareketi yok. Yine de senin onayınla kaydedilir.<div class="btns"><button data-limit="${kat}" data-tutar="${t}">Kaydet</button><button class="sec" data-sor="Limitlerim ne durumda?">Vazgeç</button></div></div>`};
+  const k = ARAC.kategori_bul(c.q), t = tutarBul(c.q);
+  if (!k || !t) return {ad: 'Limitler', html: `<p>Hangi kategori ve tutar? Örneğin "${esc(V.cats[0]?.n || 'Gıda')} limitimi 5.000 TL yap".</p>`, cikti: [5000]};
+  return {ad: 'Limitler', html: `<p>${esc(k.n)} limitini ${k.lim ? tl(k.lim) + ' yerine ' : ''}<b>${tl(t)}</b> yapayım mı?</p><div class="act">Uygulamadaki limitin değişir.<div class="btns"><button data-limit="${k.id}" data-tutar="${t}">Kaydet</button><button class="sec" data-iptal>Vazgeç</button></div></div>`, cikti: [k, t]};
  },
- abonelik() {
-  const a = ARAC.abonelik_bul();
-  return {ad: 'Abonelik Avcısı', model: UCUZ, araclar: [['abonelik_bul', a]],
-   html: `<p>Düzenli ödediğin ${a.deger.adet} abonelik buldum. Yıllık toplamı:</p><div class="big">${tl(a.deger.yillik_toplam)}</div>` +
-   a.deger.abonelikler.map(x => `<div class="row"><span>${esc(x.isyeri)}</span><b>${tl2(x.son_tutar)}</b><span class="note">her ${x.periyot_gun} günde bir · yılda ${tl(x.yillik)}</span></div>`).join('') +
-   `<p class="note">Kullanmadığın varsa söyle, yenilenmeden önce hatırlatayım.</p>`};
- },
- yaklasan() {
-  const y = ARAC.yaklasan_odemeler(), p = ARAC.donem_sonu_projeksiyonu(), v = y.deger;
-  const durum = o => o.gecikti ? '<span class="chip c-as">günü geçti</span>' : o.bugun ? '<span class="chip c-yak">bugün</span>' : o.talimat ? '<span class="chip c-iyi">talimatlı</span>' : '';
-  return {ad: 'Ödeme agent\'ı', model: ORTA, araclar: [['yaklasan_odemeler', y], ['donem_sonu_projeksiyonu', p]],
-   html: (v.adet ? `<p>Bu ay ödenmemiş ${v.adet} faturan var, toplam <b>${tl(v.toplam)}</b>:</p>` : '<p>Bu ay ödenmemiş faturan kalmadı.</p>') +
-    v.odemeler.map(o => `<div class="row"><span>${esc(o.isyeri)} · ${o.gun} Aralık ${durum(o)}</span><b>${tl(o.tahmini)}</b><span class="note">geçen ay ${tl(o.gecen_ay)}</span>
-     <div class="btns" style="grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px"><button class="mini" data-ode="${o.id}">Şimdi öde</button>${o.talimat ? `<button class="mini sec" data-iptal="${o.id}">Talimatı iptal et</button>` : `<button class="mini sec" data-talimat="${o.id}" data-yalniz="1">Her ay otomatik öde</button>`}</div></div>`).join('') +
-    `<div class="kv"><div><small>Hesap bakiyen</small><b>${tl(v.bakiye)}</b></div><div><small>Faturalardan sonra</small><b>${tl(v.sonra)}</b></div></div>` +
-    (v.odenen.length ? `<p class="note">Bu ay ödenenler: ${v.odenen.map(o => `${esc(o.isyeri)} ${tl(o.tutar)}`).join(', ')}.</p>` : '') +
-    `<p class="note">Tarihi gelen faturayı sana ben haber vereceğim. Denemek için sağ üstteki demo gününe dokun.</p>`};
- },
- bildirim(c) {
-  const f = c.f, t = ARAC.talimat_degerlendir(f), v = t.deger, gec = f.gun < BUGUN.getDate();
-  const fark = v.artis_yuzde > 0 ? ` (geçen ay ${tl(v.gecen_ay)}, %${v.artis_yuzde} fazla)` : ` (geçen ayla aynı)`;
-  if (v.karar === 'otomatik') {
-   const once = HESAP.bakiye; odemeYap(f, 'talimat');
-   return {ad: 'Ödeme agent\'ı · bildirim', model: ORTA, araclar: [['talimat_degerlendir', t], ['fatura_ode', {deger: {once, sonra: HESAP.bakiye, tutar: f.tutar}}]],
-    html: `<p><b>${esc(f.ad)}</b> faturan geldi${fark}.</p><p>Talimatın kapsamında olduğu için sormadan ödedim: <b>${tl(f.tutar)}</b>. Bakiyen ${tl(once)} → ${tl(HESAP.bakiye)}.</p><p class="note">Talimat: ${tl(v.ust)}'ye kadar ve geçen aydan en fazla %${v.mx_yuzde} artışta sormadan öde.</p>`};
-  }
-  const ac = v.neden && v.neden !== 'talimat yok' ? `<div class="warn">Talimatın var ama sormadan ödemedim: ${esc(v.neden)}.</div>` : '';
-  return {ad: 'Ödeme agent\'ı · bildirim', model: ORTA, araclar: [['talimat_degerlendir', t]],
-   html: `<p><b>${esc(f.ad)}</b> faturan ${gec ? `${f.gun} Aralık'ta gelmişti, hâlâ ödenmedi` : 'geldi, son ödeme günü bugün'}: <b>${tl(f.tutar)}</b>${fark}.</p>${ac}
-   <p>Hesabından otomatik ödeyeyim mi? Bakiyen ${tl(v.bakiye)}.</p>
-   <div class="act"><div class="btns"><button data-ode="${f.id}">Evet, öde</button><button class="sec" data-talimat="${f.id}">Öde ve her ay otomatik öde</button><button class="sec" data-ertele="${f.id}">Sonra hatırlat</button></div></div>`};
- },
- bakiye() {
-  const y = ARAC.yaklasan_odemeler(), p = ARAC.donem_sonu_projeksiyonu(), v = y.deger;
-  return {ad: 'Ödeme agent\'ı · bakiye', model: UCUZ, araclar: [['yaklasan_odemeler', y], ['donem_sonu_projeksiyonu', p]],
-   html: `<p>Vadesiz hesabında şu an</p><div class="big">${tl(v.bakiye)}</div><div class="kv"><div><small>Ödenmemiş faturalar</small><b>${tl(v.toplam)}</b></div><div><small>Faturalardan sonra</small><b>${tl(v.sonra)}</b></div></div><p class="note">Bu hızla ay sonunda yaklaşık ${tl(p.deger.tahmini_kalan)} kalır.</p>`};
- },
- odeme() { return AGENT.yaklasan(); },
- hayal() {
-  const h = ARAC.hayal_tahmini(false), he = ARAC.hayal_tahmini(true), p = ARAC.donem_sonu_projeksiyonu();
-  const iz = {}, pay = al('butce.guvenlik_payi_tl', iz) * 100, ust = al('hayal.oneri_ust_tl', iz) * 100;
-  const fazla = p.deger.tahmini_kalan - pay, araclar = [['hayal_tahmini', h], ['donem_sonu_projeksiyonu', p], ['parametre: öneri sınırları', {deger: {guvenlik_payi: pay, oneri_ust: ust}, iz}]];
-  if (he) araclar.push(['hayal_tahmini (enflasyonlu)', he]);
-  let act = '';
-  if (fazla > 0) {
-   const t = ARAC.birikim_aktarimi_talep_et(Math.min(fazla, ust)); araclar.push(['birikim_aktarimi_talep_et', t]);
-   if (t.deger.talep_id) act = `<div class="act"><b>Öneri:</b> Ay sonunda ${tl(pay)} güvenlik payı ayırdıktan sonra ${tl(t.deger.tutar)} hayaline aktarılabilir.<div class="btns"><button data-onay="${t.deger.talep_id}" data-tutar="${t.deger.tutar}">İncele ve onayla</button><button class="sec" data-sor="Bu ay ne kadar harcadım?">Önce harcamaya bak</button></div></div>`;
-  } else act = `<p class="note">Bu ay ${tl(pay)} güvenlik payının üstünde fazla görünmüyor, aktarım önermiyorum.</p>`;
-  return {ad: 'Hayal agent\'ı', model: ORTA, araclar,
-   html: `<p>${esc(HAYAL.ad)} · %${h.deger.ilerleme} tamam</p><div class="big">${tl(h.deger.kalan)} kaldı</div>
-   ${bars([{ad: `Biriken ${tl(HAYAL.biriken)} / ${tl(HAYAL.hedef)}`, deger: '', y: h.deger.ilerleme}])}
-   <p>Ayda ${tl(HAYAL.aylik)} ile <b>${h.deger.tarih}</b> civarında ulaşırsın (${h.deger.kalan_ay} ay).</p>
-   ${he ? `<p class="note">Enflasyon varsayımıyla hedef ${tl(he.deger.hedef_gelecek)} olur, ulaşma ${he.deger.tarih} (${he.deger.kalan_ay} ay).</p>` : `<p class="note">Enflasyonlu senaryo: onaylı varsayım olmadığı için gösterilmiyor.</p>`}${act}`};
+ harcama_ekle(c) {
+  const t = tutarBul(c.q), k = ARAC.kategori_bul(c.q);
+  if (!V.cats.length) return {ad: 'Harcama ekle', html: '<p>Önce bir kategori oluşturman gerekiyor.</p>'};
+  return {ad: 'Harcama ekle', html: k ? `<p><b>${tl(t)}</b> harcamayı <b>${esc(k.n)}</b> kategorisine ekleyeyim mi?</p><div class="act">Ekleyince ${esc(k.n)} ${tl(k.a)} → ${tl(k.a + t)} olur.<div class="btns"><button data-ekle="${k.id}" data-tutar="${t}" data-not="${esc(c.q.slice(0, 50))}">Ekle</button><button class="sec" data-baska="${t}" data-not="${esc(c.q.slice(0, 50))}">Başka kategori</button></div></div>`
+   : `<p><b>${tl(t)}</b> harcamayı hangi kategoriye ekleyeyim?</p>${katSec(c.q, t)}`, cikti: [k, t, k && k.a + t]};
  },
  karsila(c) {
-  const t = tutarBul(c.m);
-  if (!t) { const g = ARAC.gunluk_hak(), p = ARAC.donem_sonu_projeksiyonu();
-   return {ad: 'Karar agent\'ı', model: ORTA, araclar: [['gunluk_hak', g], ['donem_sonu_projeksiyonu', p], ['örnek', {deger: {ornek: 1500000}}]],
-    html: `<p>Bu hızla ay sonuna tahmini <b>${tl(p.deger.tahmini_kalan)}</b> kalıyor; güvenlik payını ayırınca günde ${tl(g.deger.gunluk)} harcayabilirsin.</p><p class="note">Belirli bir alışveriş içinse tutarı yaz, örneğin "15.000 TL telefon alabilir miyim?"</p>`}; }
-  const k = ARAC.karsilayabilir_mi(t), v = k.deger;
-  const bas = {rahat: `Evet, alabilirsin. Ay sonunda yaklaşık <b>${tl(v.kalan_sonra)}</b> kalır, ${tl(v.guvenlik_payi)} güvenlik payının üstünde.`,
-   'sınırda': `Alabilirsin ama sınırda kalırsın: ay sonunda ${tl(v.kalan_sonra)} kalır, ${tl(v.guvenlik_payi)} güvenlik payının altına düşersin.`,
-   yetmez: `Bu ay karşılamaz. Tahmini ay sonu kalanın ${tl(v.tahmini_kalan)}, ${tl(v.acik)} açık oluşur.`}[v.durum];
-  return {ad: 'Karar agent\'ı', model: ORTA, araclar: [['karsilayabilir_mi', k]],
-   html: `<p>${tl(v.tutar)} için hesapladım:</p><p>${bas}</p><div class="kv"><div><small>Bu ayki boşluk</small><b>${tl(v.aylik_kapasite)}</b></div><div><small>Biriktirerek</small><b>${v.biriktirme_ay ? v.biriktirme_ay + ' ayda' : '—'}</b></div></div>
-   <p class="note">Hayal hesabından karşılarsan ${esc(HAYAL.ad)} yaklaşık ${v.hayal_gecikme_ay} ay gecikir.</p>`};
+  const t = tutarBul(c.q), o = ARAC.ozet();
+  if (!t) return {ad: 'Karar', html: `<p>Bu ay ay sonunda ${tl(o.kalan)} kalıyor. Belirli bir alışveriş için tutarı yaz, örneğin "15.000 TL telefon alabilir miyim?"</p>`, cikti: [o, 15000]};
+  const k = ARAC.karsila(t), h = ARAC.hayaller()[0];
+  const bas = {rahat: `Evet, alabilirsin. Ay sonunda ${tl(k.sonra)} kalır; gelirinin %${k.guvenlik_yuzde}'u olan ${tl(k.pay)} güvenlik payının üstünde.`, 'sınırda': `Alabilirsin ama sınırda kalırsın: ay sonunda ${tl(k.sonra)} kalır, ${tl(k.pay)} güvenlik payının altına düşersin.`, yetmez: `Bu ay karşılamaz. Ay sonu kalanın ${tl(k.kalan)}, ${tl(-k.sonra)} açık oluşur.`}[k.durum];
+  return {ad: 'Karar', html: `<p>${tl(t)} için:</p><p>${bas}</p>${k.ay && k.durum === 'yetmez' ? `<p class="note">Her ay kalanı ayırırsan ${k.ay} ayda biriktirirsin.</p>` : ''}${h && h.aylik ? `<p class="note">"${esc(h.n)}" hayalin bu yüzden yaklaşık ${Math.ceil(t / h.aylik)} ay gecikebilir.</p>` : ''}`, son: ['Hayallerim', 'Nereden tasarruf edebilirim?'], cikti: [k, h, h && h.aylik && Math.ceil(t / h.aylik)]};
+ },
+ hayal() {
+  const h = ARAC.hayaller();
+  if (!h.length) return {ad: 'Hayaller', html: '<p>Henüz bir hayal eklemedin. Hayallerim ekranından ekleyebilirsin; sonra ne zaman ulaşacağını hesaplarım.</p>'};
+  return {ad: 'Hayaller', html: h.map(d => `<div class="row"><span><b>${esc(d.n)}</b></span><b>%${d.yuzde}</b>${bar(d.yuzde)}<span class="note">${tl(d.saved)} / ${tl(d.a)} · ${d.ay ? `kalanı her ay ayırırsan ${d.ay} ayda` : 'şu an aylık kalanın yok'}</span></div>`).join('') + `<p class="note">"Japonya hayalime 2.000 ekle" gibi yazarak birikimini güncelleyebilirsin.</p>`, son: ['Nereden tasarruf edebilirim?'], cikti: [h, 2000]};
+ },
+ hayal_ekle(c) {
+  const t = tutarBul(c.q), h = ARAC.hayaller();
+  if (!h.length) return AGENT.hayal();
+  if (!t) return {ad: 'Hayaller', html: '<p>Ne kadar ekleyeyim? Örneğin "hayalime 2.000 ekle".</p>', cikti: [2000]};
+  const n = c.n, d = h.find(x => n.includes(norm(x.n).split(' ')[0])) || (h.length === 1 ? h[0] : null);
+  if (!d) return {ad: 'Hayaller', html: `<p>${tl(t)} hangi hayaline eklensin?</p><div class="btns">${h.map(x => `<button class="sec" data-hayal="${x.id}" data-tutar="${t}">${esc(x.n)}</button>`).join('')}</div>`, cikti: [t]};
+  return {ad: 'Hayaller', html: `<p><b>${esc(d.n)}</b> birikimine ${tl(t)} ekleyeyim mi? ${tl(d.saved)} → ${tl(d.saved + t)}</p><div class="act"><div class="btns"><button data-hayal="${d.id}" data-tutar="${t}">Ekle</button><button class="sec" data-iptal>Vazgeç</button></div></div>`, cikti: [d, t, d.saved + t]};
  },
  tasarruf() {
-  const t = ARAC.tasarruf_onerileri(), v = t.deger;
-  return {ad: 'Tasarruf agent\'ı', model: ORTA, araclar: [['tasarruf_onerileri', t]],
-   html: `<p>Senin harcamandan çıkan ${v.adet} somut fırsat var. Hepsi birlikte ayda yaklaşık:</p><div class="big">${tl(v.aylik_toplam)}</div>` +
-    v.oneriler.map(o => `<div class="row"><span><b>${esc(o.baslik)}</b></span><b>${tl(o.aylik)}/ay</b><span class="note">${esc(o.detay)}</span></div>`).join('') +
-    `<p class="note">Yılda ${tl(v.yillik_toplam)} eder; hayaline koyarsan ${esc(HAYAL.ad)} ${v.hayal_hizlanma_ay} ay erken gelir.</p>`};
+  const s = ARAC.tasarruf();
+  if (!s.adet) return {ad: 'Tasarruf', html: '<p>Şu an öne çıkan bir fırsat görmüyorum. Limit koyarsan ve harcama ekledikçe daha somut öneri verebilirim.</p>'};
+  return {ad: 'Tasarruf', html: `<p>Senin rakamlarından ${s.adet} fırsat çıkıyor, ayda yaklaşık:</p><div class="big">${tl(s.toplam)}</div>` + s.oneriler.map(o => `<div class="row"><span><b>${esc(o.baslik)}</b></span><b>${tl(o.a)}/ay</b><span class="note">${esc(o.detay)}</span></div>`).join('') +
+   (s.hayal && s.hayal.once && s.hayal.sonra ? `<p class="note">Bunu "${esc(s.hayal.n)}" için ayırırsan ${s.hayal.once} ay yerine ${s.hayal.sonra} ayda ulaşırsın.</p>` : '') + (s.tahmini ? `<p class="note">${s.tahmini} kategori tahmini; gerçek rakamlarla öneriler netleşir.</p>` : ''), son: ['Limitlerim', 'Hayallerim'], cikti: [s]};
  },
- maas() {
-  const m = ARAC.maas_plani(), v = m.deger;
-  return {ad: 'Maaş Günü Akışı', model: ORTA, araclar: [['maas_plani', m]],
-   html: `<p>${tl(v.gelir)} maaşını şöyle bölmeni öneriyorum:</p>` + bars([
-    {ad: `1. Önce kendine öde (%${v.oran_yuzde})`, deger: tl(v.kendine), y: v.kendine / v.gelir * 100},
-    {ad: '2. Sabit giderler (kira, fatura, abonelik)', deger: tl(v.sabit), y: v.sabit / v.gelir * 100},
-    {ad: '3. Serbest harcama', deger: tl(v.serbest), y: v.serbest / v.gelir * 100}]) +
-    `<p>Bu, ${v.gun_sayisi} gün için günde <b>${tl(v.gunluk)}</b> harcama hakkı demek.</p><p class="note">İlk adımı her maaşta otomatik yapmak istersen kural olarak kurabiliriz; ilk kurulumda onayın istenir.</p>`};
+ odeme() {
+  const o = ARAC.odemeler();
+  if (!o.length) return {ad: 'Ödemeler', html: '<p>Kategorilerinde kira, fatura, abonelik ya da kredi gibi düzenli bir ödeme görmedim. Böyle bir kategori eklersen ödeme gününü takip edip sana hatırlatırım.</p>'};
+  return {ad: 'Ödemeler', html: `<p>Düzenli ödemelerin:</p>` + o.map(x => `<div class="row"><span><b>${esc(x.n)}</b> ${x.paid ? '<span class="chip c-ok">bu ay ödendi</span>' : x.due && x.kalan_gun < 0 ? '<span class="chip c-as">günü geçti</span>' : x.due && x.kalan_gun <= P.yaklasan_gun ? '<span class="chip c-yak">yaklaşıyor</span>' : ''}</span><b>${tl(x.a)}</b>
+   <span class="note">${x.due ? `ayın ${gunEk(x.due)}${x.oto ? ' · otomatik talimatlı' : ''}` : 'ödeme günü girilmedi'}</span>
+   <div class="btns" style="grid-column:1/-1">${x.due ? (x.paid ? '' : `<button data-odendi="${x.id}">Ödedim</button>`) + `<button class="sec" data-talimat="${x.id}" data-oto="${x.oto ? 0 : 1}">${x.oto ? 'Talimatı kaldır' : 'Otomatik ödensin'}</button>` : `<button class="sec" data-gunsor="${x.id}">Ödeme gününü gir</button>`}</div></div>`).join('') +
+   `<p class="note">Ödeme günü gelince sana haber veririm. Banka bağlantısı açılınca, onay verdiğin ödemeleri gerçekten yapabileceğim; şu an yalnızca takip ediyorum.</p>`, son: ['Bu ay durumum ne?'], cikti: [o]};
  },
- borc(c) {
-  const t = tutarBul(c.m) || KART.borc, b = ARAC.borc_simulasyonu(t), v = b.deger;
-  const sure = x => x.ay >= 600 ? 'kapanmıyor' : `${x.ay} ay`;
-  return {ad: 'Asgari Ödeme Aynası', model: ORTA, araclar: [['borc_simulasyonu', b]],
-   html: `<p>${tl(v.borc)} kart borcu için iki yol:</p><div class="kv"><div><small>Hep asgari öde (%${v.asgari_yuzde})</small><b>${sure(v.asgari)}</b><small>faiz ${tl(v.asgari.toplam_faiz)}</small></div><div><small>Ayda ${tl(v.sabit_odeme)} öde</small><b>${sure(v.sabit)}</b><small>faiz ${tl(v.sabit.toplam_faiz)}</small></div></div>
-   <p>${v.fark > 0 ? `Ayda ${tl(v.sabit_odeme)} ödersen <b>${tl(v.fark)}</b> daha az faiz ödersin.` : `Bu borçta asgari tutar (ilk ay ${tl(v.asgari.ilk_odeme)}) ${tl(v.sabit_odeme)}'den yüksek; asgariyi ödemek <b>${tl(-v.fark)}</b> daha az faiz demek.`} Tamamını bu ay kapatırsan faiz sıfır olur.</p>
-   <div class="warn">Demo: faiz ve asgari oranı örnek değerdir, vergiler dahil değil. Gerçekte bu oranlar bankanın onaylı tablosundan gelir.</div>`};
+ bildirim(c) {
+  const x = c.x, gec = x.kalan_gun < 0, bugun = x.kalan_gun === 0;
+  return {ad: 'Ödemeler · bildirim', html: `<p><b>${esc(x.n)}</b> ödemen ${gec ? `ayın ${gunEk(x.due, 1)} günü geçti` : bugun ? 'bugün' : `${x.kalan_gun} gün sonra, ayın ${gunEk(x.due, 1)}`}: ${tl(x.a)}.</p>
+   <div class="act">${x.oto ? 'Otomatik talimatın var.' : 'Bu ay ödediysen işaretleyeyim; istersen her ay otomatik ödensin diye talimat ver.'}<div class="btns"><button data-odendi="${x.id}">Ödedim, işaretle</button>${x.oto ? '' : `<button class="sec" data-talimat="${x.id}" data-oto="1">Otomatik ödensin</button>`}<button class="sec" data-iptal>Sonra hatırlat</button></div></div>`, cikti: [x]};
  },
- enler(c) {
-  const e = ARAC.enler(c.kat), v = e.deger, n = c.n || norm(c.m), ad = c.kat ? `${c.kat} içinde` : 'Bu dönem';
-  const araclar = [['enler', e]];
-  if (!v.adet) return {ad: 'Harcama agent\'ı · enler', model: UCUZ, araclar, html: '<p>Bu dönem için sıralayacak harcama bulamadım.</p>'};
-  const satir = (a, b, not) => `<div class="row"><span>${esc(a)}</span><b>${b}</b>${not ? `<span class="note">${not}</span>` : ''}</div>`;
-  let html;
-  if (/en (buyuk|pahali|yuksek)|tek seferde/.test(n)) html = `<p>${ad} en büyük ${v.buyuk.length} harcaman:</p>` + v.buyuk.map((x, i) => satir(`${i + 1}. ${x.isyeri}`, tl(x.tutar), `${x.gun} Aralık · ${x.kategori}`)).join('');
-  else if (/en sik|en cok (gittigim|gidilen|ugradigim)|kac kez|en cok nereye gittim/.test(n)) html = `<p>${ad} en sık harcama yaptığın yerler:</p>` + v.sik.map(([a, k]) => satir(a, `${k} kez`)).join('');
-  else if (/en (az|kucuk|dusuk|ucuz)/.test(n)) html = `<p>${ad} en az harcadığın kategori <b>${esc(v.en_az[0])}</b>: ${tl(v.en_az[1])}.</p>`;
-  else if (/gun/.test(n)) { const [g, t] = v.gunler[0]; html = `<p>En çok harcadığın gün <b>${g} Aralık</b>, toplam ${tl(t)}.</p>`; }
-  else html = c.kat ? `<p>${esc(c.kat)} içinde en çok harcadığın yer <b>${esc(v.isyerleri[0][0])}</b>: ${tl(v.isyerleri[0][1])}.</p>` + v.isyerleri.slice(1).map(([a, t]) => satir(a, tl(t))).join('')
-   : `<p>Bu dönem günlük harcamalarında en çok <b>${esc(v.kategoriler[0][0])}</b> kategorisine harcadın: ${tl(v.kategoriler[0][1])}, harcamanın %${v.pay_yuzde}'i.</p>
-     <div class="kv"><div><small>En çok harcanan yer</small><b>${esc(v.isyerleri[0][0])}</b><small>${tl(v.isyerleri[0][1])}</small></div><div><small>En büyük tek harcama</small><b>${tl(v.buyuk[0].tutar)}</b><small>${esc(v.buyuk[0].isyeri)} · ${v.buyuk[0].gun} Aralık</small></div>
-     <div><small>En sık gidilen</small><b>${esc(v.sik[0][0])}</b><small>${v.sik[0][1]} kez</small></div><div><small>En çok harcanan gün</small><b>${v.gunler[0][0]} Aralık</b><small>${tl(v.gunler[0][1])}</small></div></div>` +
-     `<p class="note">Kategori sıralaması:</p>` + v.kategoriler.slice(0, 5).map(([a, t], i) => satir(`${i + 1}. ${a}`, tl(t))).join('');
-  if (v.sabit_en) html += `<p class="note">Sabit giderler (toplam ${tl(v.sabit_toplam)}) sıralamaya dahil değil; dahil etsek ilk sırada ${esc(v.sabit_en.kategori)} (${tl(v.sabit_en.tutar)}) olurdu.</p>`;
-  return {ad: 'Harcama agent\'ı · enler', model: UCUZ, araclar, html};
+ otomatik(c) {
+  const x = c.x;
+  return {ad: 'Ödemeler · otomatik', html: `<p><b>${esc(x.n)}</b> ödemenin günü geldi (ayın ${gunEk(x.due)}, ${tl(x.a)}). Talimatın gereği ödendi olarak işaretledim.</p><p class="note">Önizleme: banka bağlantısı olmadığı için para hareketi yok. Bankan bağlanınca bu adımı gerçek ödemeyle, senin talimatınla yapacağım.</p>`, cikti: [x]};
  },
- son(c) {
-  const n = c.n || '', gunNo = /dun/.test(n) ? BUGUN.getDate() - 1 : /bugun/.test(n) ? BUGUN.getDate() : null, s = ARAC.son_islemler(6, gunNo);
-  return {ad: 'Harcama agent\'ı · işlemler', model: UCUZ, araclar: [['son_islemler', s]],
-   html: (gunNo ? `<p>${gunNo} Aralık'ta ${s.deger.adet} işlem, toplam ${tl(s.deger.toplam)}:</p>` : `<p>Son ${s.deger.adet} işlemin:</p>`) + s.deger.islemler.map(x => `<div class="row"><span>${esc(x.isyeri)}</span><b>${x.tutar < 0 ? '+' : ''}${tl(Math.abs(x.tutar))}</b><span class="note">${x.gun} Aralık · ${x.kategori}${x.tutar < 0 ? ' · iade' : ''}</span></div>`).join('')};
- },
- gunluk() {
-  const g = ARAC.gunluk_hak(), v = g.deger;
-  return {ad: 'Ay Sonu Radarı · günlük hak', model: UCUZ, araclar: [['gunluk_hak', g]],
-   html: `<p>Kalan ${v.kalan_gun} gün için, ${tl(v.guvenlik_payi)} güvenlik payını ayırdıktan sonra harcayabileceğin:</p><div class="big">${tl(v.gunluk)} / gün</div>
-   <div class="kv"><div><small>Haftalık</small><b>${tl(v.haftalik)}</b></div><div><small>Şu ana kadar günlük ortalaman</small><b>${tl(v.bugune_kadar_ort)}</b></div></div>
-   <p class="note">${v.fark > 0 ? `Ortalaman bu hakkın ${tl(v.fark)} üstünde; biraz yavaşlamak iyi olur.` : 'Ortalaman bu hakkın altında, iyi gidiyorsun.'}</p>`};
- },
- kusurat() {
-  const k = ARAC.kusurat_hesapla();
-  return {ad: 'Küsurat Kumbarası', model: UCUZ, araclar: [['kusurat_hesapla', k]],
-   html: `<p>Bu dönemki ${k.deger.adet} harcamanı ${k.deger.taban_tl} ₺'ye yuvarlasaydık biriken:</p><div class="big">${tl2(k.deger.toplam)}</div><p class="note">Ay sonuna kadar yaklaşık ${tl(k.deger.ay_sonu)} olur. Açarsan her harcamada küsurat hayal hesabına geçer; günlük ve aylık üst sınır koyabilirsin.</p>`};
- },
- olagandisi() {
-  const o = ARAC.olagandisi_harcamalar(), b = o.deger.bulunan;
-  return {ad: 'Olağandışı harcama agent\'ı', model: UCUZ, araclar: [['olagandisi_harcamalar', o]],
-   html: b.length ? `<p>Senin alışkanlıklarına göre ${o.deger.adet} olağandışı harcama gördüm:</p>` + b.map(x => `<div class="row"><span>${esc(x.isyeri)} · ${x.tarih}</span><b>${tl(x.tutar)}</b><span class="note">${x.kategori} için tipik tutarın ${tl(x.tipik)}, eşiğin ${tl(x.esik)}</span></div>`).join('') + `<p class="note">Sen yaptıysan sorun yok. Tanımıyorsan kartını hemen geçici kapatabilirim.</p>`
-    : `<p>Bu dönem alışkanlıklarının dışında bir harcama görmedim.</p>`};
- },
- kart() {
-  return {ad: 'Güvenlik katmanı', model: YOK, araclar: [],
-   html: `<p>Kartını geçici kapatmak, onaylayınca anında olur ve istediğin zaman geri açabilirsin. Şüpheli bir işlem varsa itiraz için müşteri hizmetlerine de bağlayabilirim.</p><div class="act"><div class="btns"><button data-kart="1">Kartı geçici kapat</button><button class="sec" data-sor="Olağandışı harcama var mı?">Önce işlemlere bak</button></div></div>`};
- },
- transfer() {
-  return {ad: 'Güvenlik katmanı', model: YOK, araclar: [],
-   html: `<p>Sohbetten başkasına para göndermiyorum; bu, dolandırıcılık ve yanlış anlamalara karşı bilinçli bir sınır. Gönderimi bankanın kendi transfer ekranından, kendi onayınla yapabilirsin.</p><p class="note">Kendi hayal hesabına aktarımı ise önerip onayına sunabilirim.</p>`};
- },
- yatirim() {
-  return {ad: 'Güvenlik katmanı · yatırım sınırı', model: YOK, araclar: [],
-   html: `<p>Sana özel "şuna yatır" önerisi veremem; bu, lisanslı yatırım danışmanlığı ve uygunluk testi gerektiriyor.</p><p>Yapabildiklerim: birikim hedefini netleştirmek, ayda ne kadar ayırabileceğini hesaplamak ve ürünlerin (vadeli mevduat, fon, altın hesabı) nasıl çalıştığını genel olarak anlatmak.</p><div class="act">Kişisel öneri istersen seni bankanın yatırım danışmanlığı akışına yönlendiririm.<div class="btns"><button class="sec" data-sor="Japonya hayalim">Hedefime bakalım</button><button class="sec" data-sor="Nereden tasarruf edebilirim?">Ne kadar ayırabilirim?</button></div></div>`};
- },
- ozet() {
-  const a = ARAC.kategori_toplamlari(), p = ARAC.donem_sonu_projeksiyonu(), l = ARAC.limit_durumu(), h = ARAC.hayal_tahmini(false), o = ARAC.olagandisi_harcamalar();
-  const risk = l.deger.satirlar.filter(r => r.durum !== 'iyi');
-  return {ad: 'Rapor agent\'ı (diğerlerini birleştirir)', model: UCUZ, araclar: [['kategori_toplamlari', a], ['donem_sonu_projeksiyonu', p], ['limit_durumu', l], ['hayal_tahmini', h], ['olagandisi_harcamalar', o]],
-   html: `<p><b>Özetin</b></p><div class="kv"><div><small>Harcanan</small><b>${tl(a.deger.toplam)}</b></div><div><small>Tahmini ay sonu</small><b>${tl(p.deger.tahmini_kalan)}</b></div>
-   <div><small>Dikkat isteyen limit</small><b>${risk.length ? risk.map(r => r.kategori).join(', ') : 'yok'}</b></div><div><small>${esc(HAYAL.ad)}</small><b>${h.deger.tarih}</b></div></div>
-   ${o.deger.adet ? `<p class="note">${o.deger.adet} olağandışı harcama var, göz atmak ister misin?</p>` : ''}`};
- },
- selam() {
-  const p = ARAC.donem_sonu_projeksiyonu();
-  return {ad: 'Orkestratör', model: UCUZ, araclar: [['donem_sonu_projeksiyonu', p]], html: `<p>Merhaba! Aralık'ın ${p.deger.gecen_gun}. günündeyiz, ay sonuna tahmini ${tl(p.deger.tahmini_kalan)} kalıyor. Neye bakalım?</p>`};
- },
- tesekkur() { return {ad: 'Orkestratör', model: UCUZ, araclar: [], html: '<p>Rica ederim. Bir şey olursa buradayım.</p>'}; },
- yardim() {
-  return {ad: 'Orkestratör', model: UCUZ, araclar: [], html: `<p>Paranla ilgili şunlarda yardımcı olabilirim:</p>
-   <div class="row"><span>Harcamaların, enler (en çok, en büyük, en sık), son işlemler, geçen ayla karşılaştırma</span></div><div class="row"><span>Günlük harcama hakkın</span></div><div class="row"><span>Faturalar: günü gelince haber, onayla ödeme, otomatik ödeme talimatı, bakiye</span></div><div class="row"><span>Limitler ve ay sonu tahmini, limit ayarlama</span></div>
-   <div class="row"><span>"Şunu alabilir miyim?" hesabı</span></div><div class="row"><span>Tasarruf önerileri, maaş planı, abonelikler</span></div>
-   <div class="row"><span>Hayal birikimi ve onaylı aktarım, küsurat kumbarası</span></div><div class="row"><span>Kart borcu senaryoları, olağandışı harcamalar</span></div>
-   <p class="note">Yatırım tavsiyesi vermem ve sohbetten başkasına para göndermem. Not: Bu demo kural tabanlıdır; soruları anahtar kelimelerle tanır.</p>`};
- },
- bilinmiyor() {
-  return {ad: 'Orkestratör', model: UCUZ, araclar: [], html: '<p>Bu soruyu tanımadım. Bu demoda gerçek bir yapay zekâ yok; kodla yazılmış senaryolarla çalışıyorum ve tanımadığım soruya cevap uydurmuyorum.</p><p class="note">Sorunu kaydettim; gerçek üründe hangi senaryoların ekleneceğini bu sorular belirleyecek. Şunlardan birini deneyebilirsin:</p>'};
- },
+ yatirim() { return {ad: 'Sınır', html: '<p>Sana özel "şuna yatır" önerisi veremem; bu, lisanslı yatırım danışmanlığı ister. Ama ayda ne kadar ayırabileceğini hesaplayıp hayallerine göre plan yapabiliriz.</p>', son: ['Hayallerim', 'Bu ay durumum ne?']}; },
+ transfer() { return {ad: 'Sınır', html: '<p>Sohbetten kimseye para göndermiyorum; bu bilinçli bir güvenlik sınırı. Gönderimi bankanın kendi ekranından, kendi onayınla yaparsın.</p>'}; },
+ selam() { const o = ARAC.ozet(); return {ad: 'Hazine', html: `<p>Merhaba! Bu ay ay sonunda ${tl(o.kalan)} kalıyor. Neye bakalım?</p>`, son: ['En çok neye harcıyorum?', 'Ödemelerim', 'Ne yapabilirsin?'], cikti: [o]}; },
+ tesekkur() { return {ad: 'Hazine', html: '<p>Rica ederim.</p>'}; },
+ yardim() { return {ad: 'Hazine', html: `<p>Senin girdiğin rakamlarla şunları yapabilirim:</p>
+  <div class="row"><span>Durum, en çok harcadığın kategori, bir kategoride ne kadar harcadığın</span></div><div class="row"><span>"Markete 450 harcadım" yazınca harcamayı eklemek</span></div>
+  <div class="row"><span>Limit koymak ve izlemek, tasarruf önerisi</span></div><div class="row"><span>"Şunu alabilir miyim?" hesabı, hayallerine ekleme</span></div>
+  <div class="row"><span>Kira, fatura gibi düzenli ödemelerin gününü takip edip hatırlatmak</span></div><p class="note">Değişiklik yapan her işlemde önce onayını isterim.</p>`, son: ['Markete 450 harcadım', 'Ödemelerim']}; },
+ bilinmiyor() { return {ad: 'Hazine', html: '<p>Bu soruyu tanımadım. Kural tabanlı bir önizleme olduğum için anahtar kelimelerle çalışıyorum ve uydurmuyorum. Sorunu not aldım; sonraki sürümde ekleyeceğimiz soruları bunlar belirleyecek.</p>', son: ['Ne yapabilirsin?', 'Bu ay durumum ne?', 'En çok neye harcıyorum?']}; },
 };
-const KISA = ['Faturalarım', 'Bakiyem ne kadar?', 'Bu ay ne kadar harcadım?', 'En çok neye harcadım?', 'Günde ne kadar harcayabilirim?', 'Limitlerim ne durumda?', '15.000 TL telefon alabilir miyim?', 'Nereden tasarruf edebilirim?', 'Japonya hayalim',
- 'Maaşım yattı, nasıl bölmeliyim?', 'Geçen aya göre nasılım?', 'Aboneliklerim', 'Yaklaşan ödemelerim', 'Kredi kartı borcumu nasıl kapatırım?', 'Olağandışı harcama var mı?', 'Küsurat kumbarası', 'Haftalık özet'];
-const SENARYO = [
- ['Enler', ['En çok neye harcadım?', 'En büyük harcamalarım', 'En sık nereye gidiyorum?', 'Markette en çok nereye harcadım?', 'En çok harcadığım gün', 'En az neye harcıyorum?']],
- ['Harcama ve limit', ['Bu ay ne kadar harcadım?', 'Son harcamalarım', 'Günde ne kadar harcayabilirim?', 'Markete ne kadar harcadım?', 'Geçen aya göre nasılım?', 'Limitlerim ne durumda?', 'Gıda limitimi 7.000 TL yap', 'Yaklaşan ödemelerim']],
- ['Karar ve plan', ['15.000 TL telefon alabilir miyim?', '40 bin TL tatil alabilir miyim?', 'Nereden tasarruf edebilirim?', 'Maaşım yattı, nasıl bölmeliyim?', 'Kredi kartı borcumu nasıl kapatırım?']],
- ['Ödeme ve aksiyon', ['Faturalarım', 'Faturalarımı öde', 'Talimatlarım', 'Bakiyem ne kadar?']],
- ['Birikim', ['Japonya hayalim', 'Küsurat kumbarası', 'Aboneliklerim', 'Haftalık özet']],
- ['Güvenlik sınırları', ['Olağandışı harcama var mı?', 'Kartımı geçici kapat', 'Arkadaşıma 5.000 TL gönder', 'Altına mı yatırayım?', 'Bugün hava nasıl?']],
-];
 
-// ---------- rakam doğrulama ----------
+// ---------- rakam doğrulama: cevaptaki her rakam araç çıktısında olmalı ----------
 const sayilar = t => (t.match(/\d[\d.]*(?:,\d+)?/g) || []).map(x => x.replace(/\./g, '').replace(',', '.').replace(/\.$/, ''));
-function izinli(ciktilar) {
- const s = new Set(), gez = x => {
-  if (x == null) return;
-  if (Array.isArray(x)) return x.forEach(gez);
-  if (x instanceof Date) { s.add(String(x.getDate())); s.add(String(x.getFullYear())); return; }
-  if (typeof x === 'object') return Object.values(x).forEach(gez);
-  if (typeof x === 'number') { x = Math.abs(x); s.add(String(x)); s.add(String(Math.round(x / 100))); s.add((x / 100).toFixed(2)); s.add(String(Math.round(x * 100))); s.add(String(Math.floor(x * 100))); return; }
-  if (typeof x === 'string') sayilar(x).forEach(n => s.add(n));
- };
- gez(ciktilar); return s;
+function dogrula(metin, cikti) {
+ const s = new Set(), gez = x => { if (x == null) return; if (Array.isArray(x)) return x.forEach(gez); if (typeof x === 'object') return Object.values(x).forEach(gez);
+  if (typeof x === 'number') { x = Math.abs(x); s.add(String(x)); s.add(String(Math.round(x))); return; } if (typeof x === 'string') sayilar(x).forEach(n => s.add(n)); };
+ gez([cikti, V]); return sayilar(metin).filter(n => n.length > 1 && !s.has(n) && !s.has(String(+n)));
 }
-const dogrula = (metin, ciktilar) => { const s = izinli(ciktilar); return [...new Set(sayilar(metin))].filter(n => n.length > 1 && !s.has(n) && !s.has(String(+n))); };
 
-// ---------- arayüz ----------
-const $ = id => document.getElementById(id), feed = $('feed'), logEl = $('log');
-const GOMULU = document.documentElement.classList.contains('gomulu');
-const olay = (ev, d = {}) => { if (GOMULU && parent !== window) try { parent.postMessage({hazineAsistan: 1, ev, d}, location.origin === 'null' ? '*' : location.origin); } catch (e) {} };
-let son = null, sonCevap = null, mesgul = false; const BILINMEYEN = [];
-const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-function balon(sinif, html) { const d = document.createElement('div'); d.className = 'msg ' + sinif; d.innerHTML = html; feed.append(d); feed.scrollTop = feed.scrollHeight; return d; }
-function kayit(html, cls = '') { if (logEl.firstElementChild?.classList.contains('m')) logEl.innerHTML = ''; const d = document.createElement('div'); d.className = 'ev ' + cls; d.innerHTML = html; logEl.prepend(d); }
-const sugHtml = l => l?.length ? `<div class="sug">${l.map(t => `<button type="button" data-sor="${esc(t)}">${esc(t)}</button>`).join('')}</div>` : '';
-function cevapla(q, cz, yeniden) {
- const ajan = cz.ajan || 'bilinmiyor'; if (ajan !== 'bildirim') son = {q, cz};
- if (!yeniden && ajan !== 'bildirim') olay('soru', {niyet: ajan, tanindi: ajan !== 'bilinmiyor', ...(ajan === 'bilinmiyor' ? {metin: String(q).slice(0, 120)} : {})});
- if (ajan === 'bilinmiyor' && !yeniden) { BILINMEYEN.push(q); $('bsay').textContent = `(${BILINMEYEN.length})`; $('blist').innerHTML = BILINMEYEN.map(x => `<div>• ${esc(x)}</div>`).join(''); }
- const c = AGENT[ajan](cz), b = balon('bot glass', `<span class="tag">${esc(c.ad)}</span>${yeniden ? '<p class="note">Parametre değişti, yeniden hesapladım.</p>' : ''}${c.html}`);
- const metin = b.innerText, cikt = c.araclar.map(a => a[1]), hata = dogrula(metin, cikt.concat([c.araclar.map(a => a[1]?.iz)]));
- b.insertAdjacentHTML('beforeend', sugHtml(SON[ajan])); feed.scrollTop = feed.scrollHeight;
- sonCevap = cikt.length ? cikt : null;
- const izler = Object.assign({}, ...c.araclar.map(a => a[1]?.iz || {}));
- kayit(`<b>${esc(c.ad)}</b> <span class="m">· ${esc(c.model)}</span><br><span class="m">Orkestratör niyeti: ${esc(ajan)}${cz.kat ? ' · ' + esc(cz.kat) : ''}</span><br>
-  ${c.araclar.map(a => `<code>${esc(a[0])}</code>${a[1]?.formul ? ` <span class="m">${esc(a[1].formul)}</span>` : ''}`).join('<br>')}
-  ${Object.keys(izler).length ? '<br>' + Object.entries(izler).map(([k, v]) => `<span class="m">${esc(k)} = <b>${esc(Array.isArray(v.deger) ? v.deger.join('/') : v.deger ?? 'boş')}</b> (${esc(v.kaynak)})</span>`).join('<br>') : ''}
-  <br>${hata.length ? `<span class="v-no">✗ Doğrulanamayan rakam: ${esc(hata.join(', '))}</span>` : sayilar(metin).length ? `<span class="v-ok">✓ Cevaptaki ${sayilar(metin).length} rakamın hepsi araç çıktısında var</span>` : '<span class="m">Cevapta rakam yok</span>'}`, c.model === YOK ? 'blk' : '');
+// ---------- sohbet ----------
+let mesgul = false;
+const balon = (cls, html) => { const d = document.createElement('div'); d.className = 'msg ' + cls; d.innerHTML = html; feed.append(d); feed.scrollTop = feed.scrollHeight; return d; };
+function cevapla(cz, sessiz) {
+ const ajan = cz.ajan || 'bilinmiyor', c = AGENT[ajan](cz), b = balon('bot', `<span class="tag">${esc(c.ad)}</span>${c.html}${sug(c.son)}`);
+ const hata = dogrula(b.textContent, c.cikti);
+ if (!sessiz) olay('soru', {niyet: ajan, tanindi: ajan !== 'bilinmiyor', ...(ajan === 'bilinmiyor' ? {metin: cz.q.slice(0, 120)} : {})});
+ if (hata.length) olay('dogrulama', {niyet: ajan, n: hata.length});
 }
-function sor(q, yeniden) {
- if (mesgul && !yeniden) return;
- const cz = yeniden ? son.cz : coz(q);
- if (yeniden) return cevapla(q, cz, true);
- balon('me', esc(q));
- if (azHareket) return cevapla(q, cz);
- mesgul = true; const t = balon('bot glass typing', '<i></i><i></i><i></i>');
- setTimeout(() => { t.remove(); mesgul = false; cevapla(q, cz); }, 450);
+function sor(q) {
+ if (mesgul || !V) return; balon('me', esc(q));
+ const cz = coz(q); mesgul = true; const t = balon('bot typing', '<i></i><i></i><i></i>');
+ setTimeout(() => { t.remove(); mesgul = false; cevapla(cz); }, azHareket ? 0 : 350);
 }
-const chips = $('chips');
-chips.innerHTML = KISA.map(t => `<button type="button">${esc(t)}</button>`).join('');
-chips.addEventListener('click', e => { const b = e.target.closest('button'); if (b) sor(b.textContent); });
-chips.addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { chips.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false});
-let surukle = null;
-chips.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') surukle = {x: e.clientX, l: chips.scrollLeft, oyna: false}; });
-addEventListener('pointermove', e => { if (surukle) { const d = e.clientX - surukle.x; if (Math.abs(d) > 5) surukle.oyna = true; chips.scrollLeft = surukle.l - d; } });
-addEventListener('pointerup', () => { if (surukle?.oyna) chips.addEventListener('click', e => e.stopPropagation(), {capture: true, once: true}); surukle = null; });
-const kaydir = y => chips.scrollBy({left: y * chips.clientWidth * .7, behavior: azHareket ? 'auto' : 'smooth'});
-$('chL').addEventListener('click', () => kaydir(-1)); $('chR').addEventListener('click', () => kaydir(1));
-chips.addEventListener('keydown', e => { if (e.key === 'ArrowRight') kaydir(1); if (e.key === 'ArrowLeft') kaydir(-1); });
+const KISA = ['Bu ay durumum ne?', 'En çok neye harcıyorum?', 'Markete 450 harcadım', 'Limitlerim', 'Ödemelerim', 'Hayallerim', 'Nereden tasarruf edebilirim?', '10.000 TL telefon alabilir miyim?'];
+$('chips').innerHTML = KISA.map(t => `<button type="button">${esc(t)}</button>`).join('');
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) sor(b.textContent); });
+$('chips').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('chips').scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false});
 $('ask').addEventListener('submit', e => { e.preventDefault(); const q = $('q').value.trim(); if (q) { sor(q); $('q').value = ''; } });
-$('qs').innerHTML = SENARYO.map(([b, l]) => `<div><h4>${esc(b)}</h4><div>${l.map(t => `<button type="button" data-sor="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`).join('');
-$('qs').addEventListener('click', e => { const b = e.target.closest('[data-sor]'); if (b) { sor(b.dataset.sor); if (innerWidth <= 900) $('scr').scrollIntoView({behavior: 'smooth', block: 'start'}); } });
 
-// onay penceresi (genel)
-let bekleyen = null;
-function pencere(o) {
- bekleyen = o; $('sheetH').textContent = o.baslik; $('sheetN').textContent = o.not;
- $('sheetDl').innerHTML = o.satirlar.map(([k, v]) => `<span>${esc(k)}</span><b>${esc(v)}</b>`).join('');
- $('codeW').hidden = !o.kod; $('code').value = ''; $('err').textContent = ''; $('sheet').classList.add('on'); (o.kod ? $('code') : $('onayla')).focus();
+// onaylı aksiyonlar: uygulama yalnızca izin verdiği işlemleri yapar
+const bitir = (el, metin) => { const kap = el.closest('.act') || el.closest('.btns'); kap.innerHTML = metin; };
+async function yap(el, istek, basari) {
+ el.closest('.btns').querySelectorAll('button').forEach(b => b.disabled = true);
+ const hata = await iste(istek);
+ if (hata) { bitir(el, `Yapamadım: ${esc(hata)}`); return; }
+ bitir(el, basari());
 }
 feed.addEventListener('click', e => {
- const o = e.target.closest('[data-onay]'), s2 = e.target.closest('[data-sor]'), lm = e.target.closest('[data-limit]'), kr = e.target.closest('[data-kart]');
- const od = e.target.closest('[data-ode]'), ta = e.target.closest('[data-talimat]'), er = e.target.closest('[data-ertele]'), ip = e.target.closest('[data-iptal]');
- if (s2) return sor(s2.dataset.sor);
- if (od || ta || er || ip) {
-  const el = od || ta || er || ip, f = faturaBul(el.dataset.ode || el.dataset.talimat || el.dataset.ertele || el.dataset.iptal);
-  if (!f || f.durum === 'ödendi') { balon('bot glass', '<p>Bu fatura zaten ödendi.</p>'); return; }
-  if (od) return odemePenceresi(f, false, od);
-  if (ta) return ta.dataset.yalniz ? talimatPenceresi(f, ta) : odemePenceresi(f, true, ta);
-  if (er) { f.durum = 'ertelendi'; er.closest('.act').innerHTML = 'Tamam, bir sonraki gün yeniden hatırlatacağım.'; kayit(`<b>Ödeme agent'ı</b><br><span class="m">${esc(f.ad)} ertelendi; ödeme yapılmadı.</span>`); olay('aksiyon', {tip: 'ertele'}); return; }
-  if (ip) { TALIMAT.delete(f.kod); ip.disabled = true; kayit(`<b>Ayar sunucusu</b><br><code>talimat_iptal</code> <span class="m">${esc(f.ad)} talimatı kaldırıldı.</span>`, 'act'); balon('bot glass', `<p>${esc(f.ad)} için otomatik ödeme talimatını kaldırdım; bundan sonra her seferinde soracağım.</p>`); return; }
- }
- if (lm) {
-  const k = lm.dataset.limit, t = +lm.dataset.tutar, eski = LIMIT[k]; LIMIT[k] = t;
-  lm.closest('.act').innerHTML = `<b>Kaydedildi.</b> ${esc(k)} limitin artık ${tl(t)}.`;
-  kayit(`<b>Ayar sunucusu</b><br><code>limit_guncelle</code> <span class="m">${esc(k)}: ${esc(tl(eski))} → ${esc(tl(t))}, kullanıcı onayıyla. Para hareketi yok.</span>`, 'act'); return;
- }
- if (kr) return pencere({baslik: 'Kartı geçici kapat', not: 'Simülasyon. Kart, bu ekrandaki onayınla kapanır; dilediğinde yeniden açabilirsin.', kod: false,
-  satirlar: [['Kart', 'Banka kartı (sonu 4417, örnek)'], ['İşlem', 'Geçici kullanıma kapatma']], ok: () => { balon('bot glass', '<p>Kartın geçici olarak kapatıldı. Yeniden açmak için bana yazman yeterli.</p>'); kayit('<b>Aksiyon sunucusu</b><br><code>kart_gecici_kapat</code> <span class="m">kullanıcı onayıyla tamamlandı, denetim kaydına yazıldı.</span>', 'act'); }});
- if (!o) return;
- const id = o.dataset.onay, tutar = +o.dataset.tutar;
- kayit(`<b>Aksiyon sunucusu</b><br><code>birikim_aktarimi_talep_et</code> <span class="m">${esc(id)} açıldı, kullanıcı onayı bekleniyor. Agent parayı taşıyamaz.</span>`, 'act');
- pencere({baslik: 'Bankanın onay ekranı', not: 'Simülasyon. Asistan yalnızca talep açar; para bu ekranda, senin onayınla hareket eder.', kod: true,
-  satirlar: [['Talep', id], ['Tutar', tl(tutar)], ['Gönderen', 'Vadesiz hesap'], ['Alıcı', HAYAL.ad + ' hayal hesabı'], ['Bakiye', `${tl(HESAP.bakiye)} → ${tl(HESAP.bakiye - tutar)}`]],
-  ok: () => { HAYAL.biriken += tutar; HESAP.bakiye -= tutar; saatGuncelle(); o.closest('.act').innerHTML = `<b>Tamamlandı.</b> ${tl(tutar)} hayal hesabına geçti.`;
-   kayit(`<b>Onay ekranı</b><br><span class="m">${esc(id)} 2FA ile onaylandı, ${esc(tl(tutar))} aktarıldı. Denetim kaydına yazıldı.</span>`, 'act');
-   balon('bot glass', `<p>Aktarım tamam. ${esc(HAYAL.ad)} için biriken artık <b>${tl(HAYAL.biriken)}</b>.</p>${sugHtml(['Japonya hayalim'])}`); }});
-});
-function odemeYap(f, kaynak) {
- const once = HESAP.bakiye; HESAP.bakiye -= f.tutar; f.durum = 'ödendi';
- ISL.push({id: id++, tarih: new Date(BUGUN), aciklama: f.kod, tutar: f.tutar, kategori: 'Faturalar', sabit: true});
- kayit(`<b>Aksiyon sunucusu</b><br><code>fatura_ode</code> <span class="m">${esc(f.ad)} ${esc(tl(f.tutar))} ödendi (${kaynak === 'talimat' ? 'talimat kapsamında, sormadan' : 'kullanıcı onayıyla'}). Bakiye ${esc(tl(once))} → ${esc(tl(HESAP.bakiye))}. İşlem kaydı eklendi, denetim kaydına yazıldı.</span>`, 'act');
- olay('aksiyon', {tip: 'fatura_ode', kaynak, tutar: f.tutar / 100});
-}
-function odemePenceresi(f, talimatDa, el) {
- const t = ARAC.odeme_talebi_olustur(f), v = t.deger;
- kayit(`<b>Aksiyon sunucusu</b><br><code>odeme_talebi_olustur</code> <span class="m">${esc(v.talep_id)} · ${esc(f.ad)} ${esc(tl(f.tutar))}; ${v.kod_gerekli ? `${esc(tl(v.esik))} ve üstü için SMS kodu istenir` : 'eşiğin altında, tek dokunuş onay'}.</span>`, 'act');
- if (!v.yeterli) { balon('bot glass', `<p>Bakiyen (${tl(v.bakiye)}) bu ödeme için yetmiyor, ödemeyi yapmadım.</p>`); return; }
- const ust = al('otomatik_odeme.ust_tl') * 100, mx = Math.round(al('otomatik_odeme.max_artis') * 100);
- const satir = [['Kurum', f.ad], ['Tutar', tl(f.tutar)], ['Hesap', 'Vadesiz hesap'], ['Bakiye', `${tl(v.bakiye)} → ${tl(v.sonra)}`]];
- if (talimatDa) satir.push(['Talimat', `Her ay, ${tl(ust)}'ye kadar ve %${mx}'ten fazla artmadıkça sormadan öde`]);
- pencere({baslik: talimatDa ? 'Ödeme ve otomatik ödeme talimatı' : 'Fatura ödeme onayı', not: 'Simülasyon. Asistan talebi hazırlar; para bu ekrandaki onayınla çıkar.', kod: v.kod_gerekli || talimatDa, satirlar: satir,
-  ok: () => { odemeYap(f, 'onay'); if (talimatDa) { TALIMAT.add(f.kod); kayit(`<b>Ayar sunucusu</b><br><code>talimat_olustur</code> <span class="m">${esc(f.ad)} için otomatik ödeme talimatı, 2FA ile.</span>`, 'act'); olay('aksiyon', {tip: 'talimat'}); }
-   el?.closest('.act, .row')?.querySelectorAll('button').forEach(b => b.disabled = true);
-   balon('bot glass', `<p><b>Ödendi.</b> ${esc(f.ad)} ${tl(f.tutar)}. Bakiyen artık <b>${tl(HESAP.bakiye)}</b>.${talimatDa ? ' Bundan sonraki faturaları talimat sınırları içinde sormadan ödeyeceğim, ödeyince haber vereceğim.' : ''}</p>${sugHtml(['Faturalarım', 'Bakiyem ne kadar?'])}`); saatGuncelle(); }});
-}
-function talimatPenceresi(f, el) {
- const ust = al('otomatik_odeme.ust_tl') * 100, mx = Math.round(al('otomatik_odeme.max_artis') * 100);
- pencere({baslik: 'Otomatik ödeme talimatı', not: 'Simülasyon. Talimat bir kez onaylanır; sınırların dışındaki her faturada yine sana sorarım.', kod: true,
-  satirlar: [['Kurum', f.ad], ['Sormadan öder', `${tl(ust)}'ye kadar`], ['Yine sorar', `geçen aydan %${mx}'ten fazla artarsa`], ['İptal', 'İstediğin an, sohbetten']],
-  ok: () => { TALIMAT.add(f.kod); el?.closest('.row')?.querySelectorAll('button').forEach(b => b.disabled = true);
-   kayit(`<b>Ayar sunucusu</b><br><code>talimat_olustur</code> <span class="m">${esc(f.ad)} için otomatik ödeme talimatı, 2FA ile.</span>`, 'act'); olay('aksiyon', {tip: 'talimat'});
-   balon('bot glass', `<p>Tamam. ${esc(f.ad)} faturası geldiğinde sınırlar içindeyse sormadan ödeyip haber vereceğim.</p>${sugHtml(['Faturalarım'])}`); }});
-}
-function saatGuncelle() {
- $('saatV').textContent = `${BUGUN.getDate()} Ara`;
- $('altbaslik').textContent = `Bakiye ${tl(HESAP.bakiye)} · ${BUGUN.getDate()} Aralık`;
-}
-function ilerle() {
- if (mesgul) return;
- const bekleyenler = FATURA.filter(f => f.durum !== 'ödendi');
- const sonraki = bekleyenler.filter(f => f.gun > BUGUN.getDate()).sort((a, b) => a.gun - b.gun)[0];
- if (!sonraki) { const gecik = bekleyenler.filter(f => f.gun <= BUGUN.getDate());
-  if (!gecik.length) { balon('bot glass', '<p>Bu dönem için bekleyen fatura kalmadı. Demo gününü baştan almak için sayfayı yenileyebilirsin.</p>'); return; }
-  gecik.forEach(f => cevapla('(bildirim)', {ajan: 'bildirim', f})); return; }
- const bas = BUGUN.getDate() + 1, y = gunleriYasa(sonraki.gun); gunAyarla(sonraki.gun); saatGuncelle();
- kayit(`<b>Demo saati</b><br><span class="m">${BUGUN.getDate()} Aralık'a geçildi. ${bas}–${BUGUN.getDate()} Aralık arasında ${y.adet} günlük harcama oluştu (${esc(tl(y.top))}), bakiyeden düştü. Ödeme agent'ı vadesi gelen faturaları kontrol ediyor.</span>`);
- olay('ilerlet', {gun: BUGUN.getDate()});
- balon('me', `<span style="font-weight:500">Demo: ${BUGUN.getDate()} Aralık oldu</span>`);
- const gelen = FATURA.filter(f => f.durum !== 'ödendi' && f.gun <= BUGUN.getDate());
- gelen.forEach(f => { if (f.durum === 'ertelendi') f.durum = 'bekliyor'; cevapla('(bildirim)', {ajan: 'bildirim', f}); });
- saatGuncelle();
-}
-$('saat').addEventListener('click', ilerle);
-const kapat = () => { $('sheet').classList.remove('on'); bekleyen = null; };
-$('vazgec').addEventListener('click', () => { kayit(`<b>Onay ekranı</b><br><span class="m">${esc(bekleyen?.baslik || '')}: kullanıcı vazgeçti, hiçbir şey değişmedi.</span>`, 'act'); kapat(); });
-$('onayla').addEventListener('click', () => {
- if (bekleyen.kod && $('code').value !== '246810') { $('err').textContent = 'Kod hatalı. Demo kodu: 246810'; return; }
- const f = bekleyen.ok; kapat(); f();
-});
-$('sheet').addEventListener('keydown', e => { if (e.key === 'Escape') $('vazgec').click(); });
-
-// uydurma rakam testi
-$('fake').addEventListener('click', () => {
- const c = sonCevap || [ARAC.kategori_toplamlari()], uyd = 'Bu dönem 9.999 ₺ harcadın, Gıda için 1.234 ₺ kaldı.', h = dogrula(uyd, c);
- kayit(`<b>Rakam doğrulama testi</b><br><span class="m">Model şunu yazmış olsun: "${esc(uyd)}"</span><br><span class="v-no">✗ ${esc(h.join(', '))} hiçbir araç çıktısında yok. Cevap kullanıcıya gösterilmez, model yeniden üretir.</span>`, 'blk');
+ const b = e.target.closest('button'); if (!b || b.disabled) return;
+ const d = b.dataset, kat = id => V.cats.find(c => c.id === +id);
+ if (d.sor) return sor(d.sor);
+ if ('iptal' in d) return bitir(b, 'Tamam, bir şey değiştirmedim.');
+ if (d.ekle) { const k = kat(d.ekle), t = +d.tutar; return yap(b, {tip: 'harcama_ekle', cat: k.id, a: t, note: d.not}, () => `<b>Eklendi.</b> ${tl(t)} → ${esc(k.n)}. Kategori toplamı ${tl(kat(k.id).a)}.`); }
+ if (d.baska) return bitir(b, `<p>Hangi kategori?</p>${katSec(d.not, +d.baska)}`);
+ if (d.limit) { const k = kat(d.limit), t = +d.tutar; return yap(b, {tip: 'limit', cat: k.id, lim: t}, () => `<b>Kaydedildi.</b> ${esc(k.n)} limitin artık ${tl(t)}.`); }
+ if (d.hayal) { const h = V.dreams.find(x => x.id === +d.hayal), t = +d.tutar; return yap(b, {tip: 'hayal_ekle', hayal: h.id, a: t}, () => { const y = V.dreams.find(x => x.id === h.id); return `<b>Eklendi.</b> ${esc(y.n)} birikimin ${tl(y.saved)} / ${tl(y.a)}.`; }); }
+ if (d.odendi) { const k = kat(d.odendi); return yap(b, {tip: 'odendi', cat: k.id}, () => `<b>İşaretlendi.</b> ${esc(k.n)} bu ay ödendi.`); }
+ if (d.talimat) { const k = kat(d.talimat), oto = d.oto === '1'; return yap(b, {tip: 'talimat', cat: k.id, oto}, () => oto ? `<b>Talimat kaydedildi.</b> ${esc(k.n)} günü gelince ödendi olarak işaretleyip haber vereceğim.` : `<b>Talimat kaldırıldı.</b> ${esc(k.n)} için her ay soracağım.`); }
+ if (d.gunsor) { const k = kat(d.gunsor); return bitir(b, `<p>${esc(k.n)} ayın kaçında ödeniyor?</p><div class="gunler">${[1, 3, 5, 7, 10, 15, 20, 25, 28].map(g => `<button data-gun="${g}" data-cat="${k.id}">${g}</button>`).join('')}</div>`); }
+ if (d.gun) { const k = kat(d.cat), g = +d.gun; return yap(b, {tip: 'odeme_gunu', cat: k.id, gun: g}, () => `<b>Kaydedildi.</b> ${esc(k.n)} ayın ${gunEk(g, 1)}. Yaklaşınca haber vereceğim.`); }
 });
 
-// parametre paneli
-function tablo() {
- const ad = [...new Set(P.map(k => k.ad))];
- $('ptab').innerHTML = ad.map(a => { const iz = {}; al(a, iz); const v = iz[a]; return `<tr><td>${esc(a)}</td><td class="k">${esc(Array.isArray(v.deger) ? v.deger.join('/') : v.deger ?? 'boş')}</td><td class="src">${esc(v.kaynak)}</td></tr>`; }).join('');
- $('esikV').textContent = '%' + Math.round(glob('limit.uyari_esigi').deger * 100);
+// ---------- açılış: durum + proaktif ödeme bildirimi ----------
+async function karsila() {
+ if (!V.kurulu) { balon('bot', '<span class="tag">Hazine</span><p>Önce hesabını kur: gelirini ve giderlerini girdiğinde senin rakamlarınla çalışmaya başlarım.</p>'); return; }
+ const o = ARAC.ozet();
+ balon('bot', `<span class="tag">Hazine</span><p>Hoş geldin. Senin girdiğin rakamlara göre bu ay ay sonunda <b>${tl(o.kalan)}</b> kalıyor.</p><p class="note">Bir şey sor ya da "markete 450 harcadım" gibi yaz; değişiklik yapmadan önce onayını isterim.</p>${sug(['Bu ay durumum ne?', 'Ödemelerim', 'Ne yapabilirsin?'])}`);
+ olay('acildi', {kategori: o.kategori});
+ for (const x of ARAC.odemeler()) {
+  if (!x.due || x.paid) continue;
+  if (x.oto && x.kalan_gun <= 0) { const h = await iste({tip: 'odendi', cat: x.id}); if (!h) cevapla({ajan: 'otomatik', x}, true); }
+  else if (x.kalan_gun <= P.yaklasan_gun) cevapla({ajan: 'bildirim', x}, true);
+ }
 }
-$('esik').value = Math.round(glob('limit.uyari_esigi').deger * 100); $('taban').value = glob('kusurat.taban_tl').deger;
-$('tol').value = glob('abonelik.tolerans_gun').deger; $('kmad').value = glob('anomali.k_mad').deger; $('pay').value = glob('butce.guvenlik_payi_tl').deger;
-const tekrar = () => { if (son) sor(son.q, true); };
-const degis = (ad, v) => { const g = glob(ad); g.deger = v; g.kaynak = 'demo düzenlemesi'; tablo(); tekrar(); };
-$('esik').addEventListener('input', e => { glob('limit.uyari_esigi').deger = +e.target.value / 100; tablo(); });
-$('esik').addEventListener('change', e => degis('limit.uyari_esigi', +e.target.value / 100));
-$('taban').addEventListener('change', e => degis('kusurat.taban_tl', +e.target.value));
-$('tol').addEventListener('change', e => degis('abonelik.tolerans_gun', Math.max(0, +e.target.value || 0)));
-$('kmad').addEventListener('change', e => degis('anomali.k_mad', Math.max(1, +e.target.value.replace(',', '.') || 3.5)));
-$('pay').addEventListener('change', e => degis('butce.guvenlik_payi_tl', Math.max(0, +e.target.value || 0)));
-$('enf').addEventListener('change', e => { const v = e.target.value.trim().replace(',', '.'); degis('hayal.yillik_enflasyon', v === '' || isNaN(+v) ? null : +v); if (v && isNaN(+v)) e.target.value = ''; });
-$('seg').addEventListener('change', e => { ctx.segment = e.target.value; tablo(); tekrar(); });
-$('kis').addEventListener('change', e => { ctx.kisisel = e.target.checked; tablo(); tekrar(); });
-tablo();
-{ const p = ARAC.donem_sonu_projeksiyonu().deger, l = ARAC.limit_durumu().deger.satirlar.filter(r => r.durum !== 'iyi');
-  balon('bot glass', `<span class="tag">Hazine</span><p>Hoş geldin. Aralık'ın ${p.gecen_gun}. günündeyiz.</p><div class="kv"><div><small>Hesap bakiyen</small><b>${tl(HESAP.bakiye)}</b></div><div><small>Tahmini ay sonu</small><b>${tl(p.tahmini_kalan)}</b></div></div><p>Bu ay ${FATURA.length} faturan var; günü gelince sana haber verip ödemeyi önereceğim. Denemek için sağ üstteki <b>demo gününe</b> dokun.</p>
-  <p class="note">${l.length ? `${l.map(r => r.kategori).join(', ')} limitine dikkat.` : 'Limitlerin yolunda.'} Bir şey sor ya da aşağıdan seç. Kural tabanlı bir demo olduğum için soruları anahtar kelimelerle tanırım.</p>${sugHtml(['Faturalarım', 'En çok neye harcadım?', '15.000 TL telefon alabilir miyim?'])}`); saatGuncelle(); olay('acildi'); }
+if (gomulu) olay('hazir');
+else balon('bot', '<span class="tag">Hazine</span><p>Bu asistan Hazine deneyim uygulamasının içinden açılır. <a href="index.html#deneyim" style="color:#fff">Uygulamaya git</a></p>');
 }
 </script>
 </body>

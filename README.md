@@ -15,7 +15,7 @@ Veriler yalnızca ziyaretçinin çerez tercihine göre Firebase Cloud Firestore'
 2. Sol menü **Build › Authentication** → **Başlayın** → **Sign-in method** → **Anonymous** → Etkinleştir → Kaydet.
 3. **Build › Firestore Database** → **Veritabanı oluştur** → konum: **eur3 (Europe)** ya da **europe-west3 (Frankfurt)** → **Production mode** → Oluştur.
 4. Firestore › **Kurallar (Rules)** sekmesi → içeriği silip bu klasördeki `firestore.rules` dosyasının tamamını yapıştırın → **Yayınla**.
-5. Firestore › **TTL (Time-to-live)** sekmesi → **Politika oluştur**, beş kez tekrarlayın:
+5. Firestore › **TTL (Time-to-live)** sekmesi → **Politika oluştur**, altı kez tekrarlayın:
    | Koleksiyon grubu | Zaman damgası alanı |
    |---|---|
    | `events` | `expireAt` |
@@ -23,6 +23,7 @@ Veriler yalnızca ziyaretçinin çerez tercihine göre Firebase Cloud Firestore'
    | `consents` | `expireAt` |
    | `leads` | `expireAt` |
    | `feedback` | `expireAt` |
+   | `restore` | `expireAt` |
    TTL silmesi süre dolduktan sonra genelde 24 saat içinde yapılır. Konsol bu sekmeyi göstermezse ya da faturalandırma isterse, ilk kayıttan 30 gün sonra koleksiyonları Firestore › Veriler ekranından elle silin.
 6. **Proje ayarları (⚙) › Genel › Uygulamalarınız › Web (</>)** → takma ad `hazine-web` → *Firebase Hosting* kutusunu **işaretlemeyin** → Kaydet.
 7. Çıkan `firebaseConfig` bloğundaki değerleri `firebase-config.js` dosyasına yazın (Not Defteri / TextEdit ile açın):
