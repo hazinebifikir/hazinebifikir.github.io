@@ -297,6 +297,16 @@ textarea.txt{min-height:100px;padding:12px 14px;resize:vertical}
 .thx{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
 .thx i{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok);display:grid;place-items:center;font-style:normal;font-weight:800;font-size:20px}
 @media(max-width:520px){.hgrid{grid-template-columns:minmax(0,1fr)}.donut{margin:6px auto 0}}
+
+/* asistan önizleme penceresi */
+.asfab{position:fixed;right:20px;bottom:20px;z-index:45;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 18px 0 14px;border:0;border-radius:999px;background:#5E3820;color:#fff;font:700 15px Manrope,sans-serif;cursor:pointer;box-shadow:0 12px 28px -10px rgba(60,30,10,.6)}
+.asfab span{font-size:11px;font-weight:700;background:#E8B23A;color:#2a1a10;border-radius:99px;padding:2px 7px}
+.aswin{position:fixed;right:20px;bottom:20px;z-index:60;width:400px;height:min(780px,calc(100svh - 40px));border-radius:28px;overflow:hidden;display:flex;flex-direction:column;background:#3b2213;box-shadow:0 30px 60px -20px rgba(40,20,5,.65)}
+.ashead{flex:none;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;background:#5E3820;color:#fff}
+.ashead b{font-size:15px}.ashead span{font-size:12px;color:#f0dccb;flex:1}
+.ashead button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;cursor:pointer}
+.aswin iframe{flex:1;width:100%;border:0;display:block}
+@media(max-width:760px){.asfab{bottom:calc(84px + env(safe-area-inset-bottom,0px));right:14px}.aswin{inset:0;width:auto;height:auto;border-radius:0}}
 </style>
 </head>
 <body>
@@ -436,6 +446,11 @@ textarea.txt{min-height:100px;padding:12px 14px;resize:vertical}
   </div>
   <nav class="tabbar" id="tabbar" aria-label="Sekmeler"></nav>
   <div class="ov" id="ov" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+  <button type="button" class="asfab" id="asfab" aria-haspopup="dialog" aria-controls="aswin"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Asistan <span>Önizleme</span></button>
+  <div class="aswin" id="aswin" role="dialog" aria-label="Hazine Asistanı önizlemesi" hidden>
+    <div class="ashead"><b>Hazine Asistanı</b><span>Önizleme · örnek bir hesapla çalışır</span><button type="button" id="asx" aria-label="Asistanı kapat">×</button></div>
+    <iframe id="asif" title="Hazine Asistanı önizlemesi"></iframe>
+  </div>
 </div>
 
 <div class="cookie" id="cookie" hidden role="dialog" aria-modal="false" aria-labelledby="ck-t" aria-describedby="ck-d">
@@ -877,6 +892,21 @@ document.querySelector('.app').addEventListener('click', e => {
   const b = e.target.closest('[data-connect]'); if (b) { connect(b.dataset.connect); }
 });
 $('topadd').addEventListener('click', addTx);
+
+/* asistan önizleme penceresi: asistan.html#gomulu; olaylar postMessage ile gelir, mevcut izin kurallarıyla kaydedilir */
+{
+  const asw = $('aswin'), asf = $('asfab'), asi = $('asif');
+  const ac = () => { if (!asi.getAttribute('src')) asi.setAttribute('src', 'asistan.html#gomulu'); asw.hidden = false; asf.hidden = true; atrack('asistan_ac'); $('asx').focus(); };
+  const kapa = () => { asw.hidden = true; asf.hidden = false; atrack('asistan_kapat'); asf.focus(); };
+  asf.addEventListener('click', ac); $('asx').addEventListener('click', kapa);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && !asw.hidden) kapa(); });
+  addEventListener('message', e => {
+    if (e.source !== asi.contentWindow) return;
+    const m = e.data; if (!m || m.hazineAsistan !== 1 || typeof m.ev !== 'string') return;
+    const d = {}; for (const [k, v] of Object.entries(m.d || {}).slice(0, 8)) d[k] = typeof v === 'string' ? v.slice(0, 120) : v;
+    atrack('asistan_' + m.ev.slice(0, 20), d);
+  });
+}
 
 /* router: # tanıtım, #deneyim uygulama */
 let cur = null;
